@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>JM Cakes - Controle de Pedidos</title>
+<style>
+  :root {
+    --bg: #f8f9fa;
+    --card: #ffffff;
+    --primary: #0f5c54;
+    --primary-dark: #0a423c;
+    --primary-light: #e6f2f0;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --success: #0f5c54;
+    --success-bg: #dcfce7;
+    --accent: #d97706;
+    --accent-bg: #fef3c7;
+    --danger: #dc2626;
+    --danger-bg: #fee2e2;
+    --info: #1d4ed8;
+    --info-bg: #dbeafe;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
+
+  /* Header idêntico ao original claro */
+  header {
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .brand h1 { font-size: 20px; font-weight: 800; color: var(--text); font-family: Georgia, serif; }
+  .brand span { font-size: 10px; letter-spacing: 1.5px; color: var(--muted); display: block; margin-top: 2px; font-weight: 600; }
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+  .icon-btn {
+    background: #f3f4f6;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .icon-btn.online { background: var(--primary-light); border-color: #a7d7d0; color: var(--primary); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block; }
+  .dot.off { background: #ef4444; }
+
+  .container { max-width: 680px; margin: 0 auto; padding: 16px; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .date-header { font-size: 12px; color: var(--muted); margin-bottom: 4px; text-transform: capitalize; }
+  .page-title { font-size: 26px; font-weight: 800; color: var(--text); font-family: Georgia, serif; margin-bottom: 14px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .stat-row { display: flex; justify-content: space-between; align-items: flex-start; }
+  .stat-label { font-size: 11px; letter-spacing: 1px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+  .stat-value { font-size: 28px; font-weight: 800; color: var(--text); font-family: Georgia, serif; margin: 6px 0 4px; }
+  .stat-sub { font-size: 12px; color: var(--muted); }
+  .stat-icon { width: 38px; height: 38px; border-radius: 10px; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
+
+  .btn {
+    width: 100%;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:active { background: var(--primary-dark); }
+  .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+  .btn-sm { padding: 8px 14px; font-size: 13px; width: auto; }
+
+  .form-group { margin-bottom: 12px; }
+  label { display: block; font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+    background: #fff;
+    color: var(--text);
+  }
+  input:focus, select:focus { outline: none; border-color: var(--primary); }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .item-row {
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .item-num { font-size: 12px; font-weight: 700; color: var(--primary); }
+  .btn-del { background: var(--danger-bg); color: var(--danger); border: none; border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+  .order-item {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #fff;
+    cursor: pointer;
+  }
+  .order-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+  .order-client { font-weight: 700; font-size: 15px; }
+  .order-date { font-size: 12px; color: var(--muted); }
+  .order-summary { font-size: 13px; color: #374151; margin-bottom: 8px; }
+  .order-footer { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+
+  .badge { padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+  .st-Novo { background: var(--info-bg); color: var(--info); }
+  .st-Em\ produção { background: var(--accent-bg); color: #b45309; }
+  .st-Pronto { background: #e0e7ff; color: #4338ca; }
+  .st-Entregue { background: var(--success-bg); color: var(--success); }
+  .st-Cancelado { background: var(--danger-bg); color: var(--danger); }
+
+  nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    padding: 6px 0 8px;
+    z-index: 100;
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    gap: 3px;
+    cursor: pointer;
+    flex: 1;
+  }
+  .nav-btn span.ico { font-size: 18px; }
+  .nav-btn.active { color: var(--primary); font-weight: 800; }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 200;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 500px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 18px;
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .close-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--muted); }
+
+  /* Login Overlay (só aparece se uma senha tiver sido cadastrada depois) */
+  #loginScreen {
+    position: fixed;
+    inset: 0;
+    background: #f8f9fa;
+    z-index: 999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .login-box {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 24px;
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  }
+
+  .price-row { display: grid; grid-template-columns: 1.7fr 1fr 1fr 1fr 28px; gap: 6px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+  .price-row input { padding: 6px; font-size: 12px; text-align: right; }
+
+  .status-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .status-pill {
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .status-pill.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .chat-box { height: 260px; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; padding: 10px; background: #f9fafb; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .msg { padding: 8px 12px; border-radius: 12px; font-size: 13px; max-width: 85%; line-height: 1.4; }
+  .msg.bot { background: #fff; border: 1px solid var(--border); align-self: flex-start; }
+  .msg.user { background: var(--primary); color: #fff; align-self: flex-end; }
+</style>
+</head>
+<body>
+
+<!-- Tela de Bloqueio (só ativa se o usuário cadastrar senha depois dentro do app) -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div style="font-size:34px;margin-bottom:6px;">🍰</div>
+    <h2 style="font-family:Georgia,serif;margin-bottom:4px;">JM Cakes</h2>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:16px;">Acesso protegido por senha</p>
+    <div class="form-group" style="text-align:left;">
+      <label>Usuário</label>
+      <input type="text" id="loginUser" placeholder="Digite o usuário">
+    </div>
+    <div class="form-group" style="text-align:left;">
+      <label>Senha</label>
+      <input type="password" id="loginPass" placeholder="Digite a senha">
+    </div>
+    <button class="btn btn-primary" onclick="doLogin()">Entrar</button>
+    <div id="loginErr" style="color:var(--danger);font-size:12px;margin-top:8px;display:none;">Usuário ou senha incorretos.</div>
+  </div>
+</div>
+
+<header>
+  <div class="brand">
+    <h1>JM Cakes</h1>
+    <span>CONTROLE DE PEDIDOS</span>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn online" id="cloudBtn" onclick="syncNow(true)" title="Sincronizar Nuvem Firebase">
+      <span class="dot" id="cloudDot"></span>
+      <span id="cloudStatusTxt">Nuvem</span>
+    </button>
+    <button class="icon-btn" onclick="openAuthModal()" title="Cadastrar / Alterar Senha">🔒</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- ABA 1: PAINEL -->
+  <div id="sec-painel" class="section active">
+    <div class="date-header" id="todayLabel"></div>
+    <div class="page-title">Painel</div>
+    <button class="btn btn-primary btn-sm" style="margin-bottom:16px;" onclick="switchTab('novo')">+ Novo pedido</button>
+
+    <div class="card">
+      <div class="stat-row">
+        <div>
+          <div class="stat-label">Pedidos em aberto</div>
+          <div class="stat-value" id="st-abertos">0</div>
+          <div class="stat-sub">Novos, em produção e prontos</div>
+        </div>
+        <div class="stat-icon">📋</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stat-row">
+        <div>
+          <div class="stat-label">Entregas de hoje</div>
+          <div class="stat-value" id="st-hoje">0</div>
+          <div class="stat-sub">Pedidos para hoje</div>
+        </div>
+        <div class="stat-icon">🚚</div>
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="card">
+        <div class="stat-label">A receber</div>
+        <div class="stat-value" style="font-size:20px;color:var(--accent);" id="st-receber">R$ 0,00</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Recebido no mês</div>
+        <div class="stat-value" style="font-size:20px;color:var(--primary);" id="st-mes">R$ 0,00</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>📅 Próximas entregas</span></div>
+      <div id="list-proximas"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🕒 Últimos pedidos</span></div>
+      <div id="list-ultimos"></div>
+    </div>
+  </div>
+
+  <!-- ABA 2: PEDIDOS -->
+  <div id="sec-pedidos" class="section">
+    <div class="page-title">Pedidos</div>
+    <div class="card">
+      <div class="row-2" style="margin-bottom:12px;">
+        <input type="text" id="searchOrder" placeholder="Buscar cliente ou sabor..." oninput="renderOrders()">
+        <select id="filterStatus" onchange="renderOrders()">
+          <option value="TODOS">Todos os status</option>
+          <option value="Novo">Novo</option>
+          <option value="Em produção">Em produção</option>
+          <option value="Pronto">Pronto</option>
+          <option value="Entregue">Entregue</option>
+          <option value="Cancelado">Cancelado</option>
+        </select>
+      </div>
+      <div id="list-todos"></div>
+    </div>
+  </div>
+
+  <!-- ABA 3: NOVO PEDIDO -->
+  <div id="sec-novo" class="section">
+    <div class="page-title">Novo pedido</div>
+    <div class="card">
+      <div class="form-group">
+        <label>Nome do Cliente *</label>
+        <input type="text" id="ordClient" placeholder="Ex: Maria Silva">
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>WhatsApp / Telefone</label>
+          <input type="tel" id="ordPhone" placeholder="(11) 99999-9999">
+        </div>
+        <div class="form-group">
+          <label>Data de Entrega *</label>
+          <input type="date" id="ordDate">
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>Horário</label>
+          <input type="time" id="ordTime" value="14:00">
+        </div>
+        <div class="form-group">
+          <label>Entrega / Retirada</label>
+          <select id="ordDeliveryType">
+            <option value="Retirada">Retirada no local</option>
+            <option value="Entrega">Entrega</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Endereço / Observações</label>
+        <input type="text" id="ordNotes" placeholder="Ex: Escrever Parabéns no topo...">
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px;">
+        <strong style="font-size:14px;">Itens do Pedido</strong>
+        <button type="button" class="btn btn-outline btn-sm" onclick="addOrderItemRow()">+ Adicionar</button>
+      </div>
+      <div id="orderItemsContainer"></div>
+
+      <div class="card" style="background:#f9fafb;margin-top:12px;">
+        <div class="row-2">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Valor já pago (Sinal R$)</label>
+            <input type="number" id="ordPaid" step="0.01" value="0" oninput="updateNewOrderTotal()">
+          </div>
+          <div style="text-align:right;display:flex;flex-direction:column;justify-content:center;">
+            <span style="font-size:12px;color:var(--muted);">Total do Pedido</span>
+            <strong style="font-size:20px;color:var(--primary);" id="ordTotalPreview">R$ 0,00</strong>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="saveOrder()">Salvar Pedido</button>
+    </div>
+  </div>
+
+  <!-- ABA 4: VALORES -->
+  <div id="sec-valores" class="section">
+    <div class="page-title">Tabela de Valores</div>
+    <div class="card">
+      <div class="card-title">
+        <span>Sabores & Preços</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="openAddFlavorModal()">+ Sabor</button>
+          <button class="btn btn-primary btn-sm" onclick="savePrices()">Salvar</button>
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Edite os valores ou adicione novos sabores. Sincroniza automaticamente na nuvem:</p>
+      <div class="price-row" style="font-weight:800;border-bottom:2px solid var(--border);">
+        <div>Sabor</div>
+        <div style="text-align:right;">Pedaço</div>
+        <div style="text-align:right;">F. Pequena</div>
+        <div style="text-align:right;">F. Grande</div>
+        <div></div>
+      </div>
+      <div id="priceTableBody"></div>
+    </div>
+  </div>
+
+  <!-- ABA 5: IA MÁRCIA -->
+  <div id="sec-marcia" class="section">
+    <div class="page-title">IA Márcia</div>
+    <div class="card">
+      <div class="card-title"><span>✨ Assistente JM Cakes</span></div>
+      <div class="chat-box" id="marciaChat">
+        <div class="msg bot">Olá! Eu sou a <strong>Márcia</strong>. Pergunte sobre pedidos em aberto, entregas de hoje, valores a receber ou tabela de sabores!</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <input type="text" id="marciaInput" placeholder="Ex: Quanto falta receber?" onkeypress="if(event.key==='Enter') askMarcia()">
+        <button class="btn btn-primary btn-sm" onclick="askMarcia()">Enviar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Navegação Inferior -->
+<nav>
+  <button class="nav-btn active" id="nav-painel" onclick="switchTab('painel')"><span class="ico">📊</span>Painel</button>
+  <button class="nav-btn" id="nav-pedidos" onclick="switchTab('pedidos')"><span class="ico">📋</span>Pedidos</button>
+  <button class="nav-btn" id="nav-novo" onclick="switchTab('novo')"><span class="ico">➕</span>Novo</button>
+  <button class="nav-btn" id="nav-valores" onclick="switchTab('valores')"><span class="ico">💲</span>Valores</button>
+  <button class="nav-btn" id="nav-marcia" onclick="switchTab('marcia')"><span class="ico">✨</span>IA Márcia</button>
+</nav>
+
+<!-- Modal Detalhes do Pedido -->
+<div class="modal-backdrop" id="orderModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-size:17px;">Detalhes do Pedido</h3>
+      <button class="close-btn" onclick="closeModal('orderModal')">&times;</button>
+    </div>
+    <div id="orderModalContent"></div>
+  </div>
+</div>
+
+<!-- Modal Adicionar Sabor -->
+<div class="modal-backdrop" id="addFlavorModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-size:17px;">+ Adicionar Novo Sabor</h3>
+      <button class="close-btn" onclick="closeModal('addFlavorModal')">&times;</button>
+    </div>
+    <div class="form-group">
+      <label>Nome do Sabor *</label>
+      <input type="text" id="newFlvName" placeholder="Ex: Red Velvet">
+    </div>
+    <div class="row-2">
+      <div class="form-group">
+        <label>Pedaço (R$)</label>
+        <input type="number" step="0.01" id="newFlvPed" value="12.00">
+      </div>
+      <div class="form-group">
+        <label>Forma Pequena (R$)</label>
+        <input type="number" step="0.01" id="newFlvPeq" value="75.00">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Forma Grande (R$)</label>
+      <input type="number" step="0.01" id="newFlvGrd" value="110.00">
+    </div>
+    <button class="btn btn-primary" onclick="addNewFlavor()">Adicionar Sabor</button>
+  </div>
+</div>
+
+<!-- Modal Cadastrar / Alterar Senha -->
+<div class="modal-backdrop" id="authModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-size:17px;">🔒 Senha do Aplicativo</h3>
+      <button class="close-btn" onclick="closeModal('authModal')">&times;</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">O acesso ao app é livre por padrão. Se quiser proteger com senha, cadastre abaixo (sincroniza na nuvem):</p>
+    <div class="form-group">
+      <label>Usuário</label>
+      <input type="text" id="cfgUser" placeholder="Ex: jmcakes">
+    </div>
+    <div class="form-group">
+      <label>Senha (deixe em branco para acesso livre sem senha)</label>
+      <input type="text" id="cfgPass" placeholder="Digite uma senha ou deixe vazio">
+    </div>
+    <button class="btn btn-primary" style="margin-bottom:8px;" onclick="saveAuth()">Salvar Configuração</button>
+    <button class="btn btn-outline" id="btnLockNow" style="display:none;" onclick="logout()">Bloquear Tela Agora</button>
+  </div>
+</div>
+
+<script>
+const FIREBASE_BASE = "https://jm-cakes-v1-default-rtdb.firebaseio.com/jmcakes_app.json";
+
+const DEFAULT_FLAVORS = [
+  { id: 'bem_casado', name: 'Bem casado', pedaco: 10.50, pequena: 65.00, grande: 95.00 },
+  { id: 'abacaxi', name: 'Abacaxi', pedaco: 10.50, pequena: 65.00, grande: 95.00 },
+  { id: 'maracuja', name: 'Maracujá', pedaco: 10.50, pequena: 65.00, grande: 95.00 },
+  { id: 'leite_ninho', name: 'Leite ninho', pedaco: 10.50, pequena: 65.00, grande: 95.00 },
+  { id: 'prestigio', name: 'Prestígio', pedaco: 10.50, pequena: 65.00, grande: 95.00 },
+  { id: 'brig_doce_leite', name: 'Brigadeiro c/ doce de leite', pedaco: 12.00, pequena: 75.00, grande: 110.00 },
+  { id: 'brigaaninho', name: 'Brigaaninho (brigadeiro c/ leite ninho)', pedaco: 12.00, pequena: 75.00, grande: 110.00 },
+  { id: 'brigaja', name: 'Brigajá (brigadeiro c/ maracujá)', pedaco: 12.00, pequena: 75.00, grande: 110.00 },
+  { id: 'brigadeiro', name: 'Brigadeiro', pedaco: 12.00, pequena: 75.00, grande: 110.00 },
+  { id: 'morango_ninho', name: 'Morango c/ leite ninho', pedaco: 12.00, pequena: 75.00, grande: 110.00 },
+  { id: 'brig_cereja', name: 'Brigadeiro com Creme de Cereja', pedaco: 13.00, pequena: 80.00, grande: 120.00 }
+];
+
+const FORMATS = [
+  { id: 'pedaco', label: 'Pedaço' },
+  { id: 'pequena', label: 'Bolo inteiro · forma pequena' },
+  { id: 'grande', label: 'Bolo inteiro · forma grande' }
+];
+
+let flavors = JSON.parse(localStorage.getItem('jmc_flavors_fb')) || DEFAULT_FLAVORS;
+let orders = JSON.parse(localStorage.getItem('jmc_orders_fb')) || [];
+let auth = JSON.parse(localStorage.getItem('jmc_auth_fb')) || { user: 'jmcakes', pass: '' };
+let isSyncing = false;
+
+function setCloudState(online, text) {
+  const btn = document.getElementById('cloudBtn');
+  const dot = document.getElementById('cloudDot');
+  const txt = document.getElementById('cloudStatusTxt');
+  txt.textContent = text;
+  if (online) {
+    btn.classList.add('online');
+    dot.classList.remove('off');
+  } else {
+    btn.classList.remove('online');
+    dot.classList.add('off');
+  }
+}
+
+async function pushToFirebase() {
+  try {
+    setCloudState(true, 'Salvando...');
+    const payload = {
+      orders,
+      flavors,
+      auth,
+      updatedAt: Date.now()
+    };
+    const res = await fetch(FIREBASE_BASE, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    setCloudState(true, 'Sincronizado');
+  } catch (e) {
+    setCloudState(false, 'Offline');
+  }
+}
+
+async function pullFromFirebase(manual = false) {
+  if (isSyncing) return;
+  isSyncing = true;
+  try {
+    if (manual) setCloudState(true, 'Atualizando...');
+    const res = await fetch(FIREBASE_BASE + '?t=' + Date.now());
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (data && typeof data === 'object') {
+      if (Array.isArray(data.orders)) {
+        orders = data.orders;
+        localStorage.setItem('jmc_orders_fb', JSON.stringify(orders));
+      }
+      if (Array.isArray(data.flavors) && data.flavors.length > 0) {
+        flavors = data.flavors;
+        localStorage.setItem('jmc_flavors_fb', JSON.stringify(flavors));
+      }
+      if (data.auth && typeof data.auth === 'object') {
+        auth = data.auth;
+        localStorage.setItem('jmc_auth_fb', JSON.stringify(auth));
+      }
+      refreshCurrentView();
+    } else if (orders.length > 0 || flavors.length > 0) {
+      await pushToFirebase();
+    }
+    setCloudState(true, 'Nuvem OK');
+  } catch (e) {
+    setCloudState(false, 'Offline');
+  } finally {
+    isSyncing = false;
+  }
+}
+
+function syncNow(manual = false) {
+  pullFromFirebase(manual);
+}
+
+function refreshCurrentView() {
+  renderDashboard();
+  if (document.getElementById('sec-pedidos').classList.contains('active')) renderOrders();
+  if (document.getElementById('sec-valores').classList.contains('active')) renderPriceTable();
+}
+
+function fmtMoney(v) {
+  return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function checkLockScreen() {
+  if (auth && auth.pass && auth.pass.trim() !== '' && sessionStorage.getItem('jmc_unlocked') !== '1') {
+    document.getElementById('loginUser').value = auth.user || '';
+    document.getElementById('loginScreen').style.display = 'flex';
+  } else {
+    document.getElementById('loginScreen').style.display = 'none';
+  }
+}
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value.trim();
+  if (u === (auth.user || 'jmcakes') && p === auth.pass) {
+    sessionStorage.setItem('jmc_unlocked', '1');
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('loginErr').style.display = 'none';
+  } else {
+    document.getElementById('loginErr').style.display = 'block';
+  }
+}
+
+function logout() {
+  sessionStorage.removeItem('jmc_unlocked');
+  closeModal('authModal');
+  checkLockScreen();
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + tab).classList.add('active');
+  document.getElementById('nav-' + tab).classList.add('active');
+  if (tab === 'painel') renderDashboard();
+  if (tab === 'pedidos') renderOrders();
+  if (tab === 'valores') renderPriceTable();
+  if (tab === 'novo' && document.getElementById('orderItemsContainer').children.length === 0) {
+    addOrderItemRow();
+  }
+}
+
+function addOrderItemRow() {
+  const container = document.getElementById('orderItemsContainer');
+  const idx = container.children.length + 1;
+  const div = document.createElement('div');
+  div.className = 'item-row';
+  const flavorOpts = flavors.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+  const formatOpts = FORMATS.map(fm => `<option value="${fm.id}">${fm.label}</option>`).join('');
+  div.innerHTML = `
+    <div class="item-top">
+      <span class="item-num">Item #${idx}</span>
+      <button type="button" class="btn-del" onclick="removeOrderItemRow(this)">🗑️ Remover</button>
+    </div>
+    <div class="form-group">
+      <label>Sabor</label>
+      <select class="it-flavor" onchange="updateRowPrice(this)">${flavorOpts}</select>
+    </div>
+    <div class="form-group">
+      <label>Formato</label>
+      <select class="it-format" onchange="updateRowPrice(this)">${formatOpts}</select>
+    </div>
+    <div class="row-2">
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Quantidade</label>
+        <input type="number" class="it-qty" min="1" value="1" oninput="updateNewOrderTotal()">
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Valor Unit. (R$)</label>
+        <input type="number" class="it-price" step="0.01" value="${Number(flavors[0].pedaco).toFixed(2)}" oninput="updateNewOrderTotal()">
+      </div>
+    </div>
+  `;
+  container.appendChild(div);
+  updateNewOrderTotal();
+}
+
+function removeOrderItemRow(btn) {
+  const container = document.getElementById('orderItemsContainer');
+  if (container.children.length <= 1) return alert('O pedido precisa ter pelo menos 1 item.');
+  btn.closest('.item-row').remove();
+  Array.from(container.children).forEach((el, i) => {
+    el.querySelector('.item-num').textContent = 'Item #' + (i + 1);
+  });
+  updateNewOrderTotal();
+}
+
+function updateRowPrice(el) {
+  const row = el.closest('.item-row');
+  const fId = row.querySelector('.it-flavor').value;
+  const fmId = row.querySelector('.it-format').value;
+  const flv = flavors.find(f => f.id === fId);
+  if (flv) {
+    row.querySelector('.it-price').value = Number(flv[fmId]).toFixed(2);
+  }
+  updateNewOrderTotal();
+}
+
+function updateNewOrderTotal() {
+  let total = 0;
+  document.querySelectorAll('#orderItemsContainer .item-row').forEach(row => {
+    const q = parseFloat(row.querySelector('.it-qty').value) || 0;
+    const p = parseFloat(row.querySelector('.it-price').value) || 0;
+    total += q * p;
+  });
+  document.getElementById('ordTotalPreview').textContent = fmtMoney(total);
+  return total;
+}
+
+async function saveOrder() {
+  const client = document.getElementById('ordClient').value.trim();
+  const date = document.getElementById('ordDate').value;
+  if (!client || !date) return alert('Preencha o Nome do Cliente e a Data de Entrega.');
+
+  const items = [];
+  document.querySelectorAll('#orderItemsContainer .item-row').forEach(row => {
+    const fId = row.querySelector('.it-flavor').value;
+    const fmId = row.querySelector('.it-format').value;
+    const qty = parseInt(row.querySelector('.it-qty').value) || 1;
+    const price = parseFloat(row.querySelector('.it-price').value) || 0;
+    const flv = flavors.find(f => f.id === fId);
+    const fmt = FORMATS.find(fm => fm.id === fmId);
+    items.push({
+      flavorId: fId,
+      flavorName: flv ? flv.name : fId,
+      formatId: fmId,
+      formatLabel: fmt ? fmt.label : fmId,
+      qty,
+      unitPrice: price,
+      subtotal: qty * price
+    });
+  });
+
+  const total = items.reduce((s, it) => s + it.subtotal, 0);
+  const paid = parseFloat(document.getElementById('ordPaid').value) || 0;
+
+  const newOrder = {
+    id: Date.now(),
+    client,
+    phone: document.getElementById('ordPhone').value.trim(),
+    date,
+    time: document.getElementById('ordTime').value,
+    deliveryType: document.getElementById('ordDeliveryType').value,
+    notes: document.getElementById('ordNotes').value.trim(),
+    items,
+    total,
+    paid,
+    status: 'Novo',
+    createdAt: new Date().toISOString()
+  };
+
+  orders.unshift(newOrder);
+  localStorage.setItem('jmc_orders_fb', JSON.stringify(orders));
+  await pushToFirebase();
+
+  document.getElementById('ordClient').value = '';
+  document.getElementById('ordPhone').value = '';
+  document.getElementById('ordNotes').value = '';
+  document.getElementById('ordPaid').value = '0';
+  document.getElementById('orderItemsContainer').innerHTML = '';
+  addOrderItemRow();
+
+  alert('Pedido salvo e sincronizado na nuvem!');
+  switchTab('painel');
+}
+
+function renderOrderCard(o) {
+  const falta = Math.max(0, o.total - o.paid);
+  const resumo = (o.items || []).map(i => `${i.qty}x ${i.flavorName} (${i.formatLabel})`).join(' • ');
+  const dtFmt = o.date ? o.date.split('-').reverse().join('/') : '';
+  return `
+    <div class="order-item" onclick="openOrderDetail(${o.id})">
+      <div class="order-header">
+        <div>
+          <div class="order-client">${o.client}</div>
+          <div class="order-date">📅 ${dtFmt} ${o.time ? 'às ' + o.time : ''} • ${o.deliveryType}</div>
+        </div>
+        <span class="badge st-${o.status}">${o.status}</span>
+      </div>
+      <div class="order-summary">${resumo}</div>
+      <div class="order-footer">
+        <span>Total: <strong>${fmtMoney(o.total)}</strong></span>
+        <span style="color:${falta > 0 ? 'var(--accent)' : 'var(--success)'};font-weight:700;">
+          ${falta > 0 ? 'Falta: ' + fmtMoney(falta) : 'Pago ✅'}
+        </span>
+      </div>
+    </div>
+  `;
+}
+
+function renderDashboard() {
+  const today = new Date().toISOString().slice(0, 10);
+  const monthPrefix = today.slice(0, 7);
+
+  const abertos = orders.filter(o => o.status !== 'Entregue' && o.status !== 'Cancelado');
+  const hoje = abertos.filter(o => o.date === today);
+  const aReceber = orders.filter(o => o.status !== 'Cancelado').reduce((s, o) => s + Math.max(0, o.total - o.paid), 0);
+  const recMes = orders.filter(o => o.status !== 'Cancelado' && (o.date || '').startsWith(monthPrefix)).reduce((s, o) => s + Number(o.paid || 0), 0);
+
+  document.getElementById('st-abertos').textContent = abertos.length;
+  document.getElementById('st-hoje').textContent = hoje.length;
+  document.getElementById('st-receber').textContent = fmtMoney(aReceber);
+  document.getElementById('st-mes').textContent = fmtMoney(recMes);
+
+  const proximas = [...abertos].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).slice(0, 5);
+  document.getElementById('list-proximas').innerHTML = proximas.length
+    ? proximas.map(renderOrderCard).join('')
+    : '<p style="font-size:13px;color:var(--muted);">Nenhuma entrega pendente.</p>';
+
+  const ultimos = orders.slice(0, 5);
+  document.getElementById('list-ultimos').innerHTML = ultimos.length
+    ? ultimos.map(renderOrderCard).join('')
+    : '<p style="font-size:13px;color:var(--muted);">Nenhum pedido cadastrado ainda.</p>';
+}
+
+function renderOrders() {
+  const q = document.getElementById('searchOrder').value.toLowerCase();
+  const st = document.getElementById('filterStatus').value;
+  const filtered = orders.filter(o => {
+    const matchSt = st === 'TODOS' || o.status === st;
+    const txt = (o.client + ' ' + (o.items || []).map(i => i.flavorName).join(' ')).toLowerCase();
+    return matchSt && txt.includes(q);
+  });
+  document.getElementById('list-todos').innerHTML = filtered.length
+    ? filtered.map(renderOrderCard).join('')
+    : '<p style="font-size:13px;color:var(--muted);">Nenhum pedido encontrado.</p>';
+}
+
+function openOrderDetail(id) {
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  const falta = Math.max(0, o.total - o.paid);
+  const statuses = ['Novo', 'Em produção', 'Pronto', 'Entregue', 'Cancelado'];
+  const dtFmt = o.date ? o.date.split('-').reverse().join('/') : '';
+
+  document.getElementById('orderModalContent').innerHTML = `
+    <div style="margin-bottom:12px;">
+      <strong style="font-size:17px;">${o.client}</strong>
+      <div style="font-size:13px;color:var(--muted);margin-top:2px;">📞 ${o.phone || 'Não informado'}</div>
+      <div style="font-size:13px;color:var(--muted);">📅 ${dtFmt} ${o.time ? 'às ' + o.time : ''} (${o.deliveryType})</div>
+      ${o.notes ? `<div style="font-size:13px;background:#f9fafb;padding:8px;border-radius:8px;margin-top:6px;">📝 ${o.notes}</div>` : ''}
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label>Andamento do Pedido</label>
+      <div class="status-grid">
+        ${statuses.map(s => `<button class="status-pill ${o.status === s ? 'selected' : ''}" onclick="setOrderStatus(${o.id}, '${s}')">${s}</button>`).join('')}
+      </div>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label>Itens</label>
+      ${(o.items || []).map(i => `
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--border);">
+          <span>${i.qty}x ${i.flavorName} <small style="color:var(--muted);">(${i.formatLabel})</small></span>
+          <strong>${fmtMoney(i.subtotal)}</strong>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="card" style="background:#f9fafb;">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+        <span>Total:</span><strong>${fmtMoney(o.total)}</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;color:var(--success);">
+        <span>Recebido:</span><strong>${fmtMoney(o.paid)}</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:14px;color:${falta > 0 ? 'var(--accent)' : 'var(--success)'};">
+        <span>Falta receber:</span><strong>${fmtMoney(falta)}</strong>
+      </div>
+      ${falta > 0 ? `
+        <div style="display:flex;gap:6px;margin-top:10px;">
+          <input type="number" id="payInput" step="0.01" value="${falta.toFixed(2)}">
+          <button class="btn btn-primary btn-sm" onclick="addPayment(${o.id})">Dar baixa no pagamento</button>
+        </div>
+      ` : ''}
+    </div>
+
+    <button class="btn" style="background:var(--danger-bg);color:var(--danger);margin-top:8px;" onclick="deleteOrder(${o.id})">Excluir Pedido</button>
+  `;
+  document.getElementById('orderModal').classList.add('open');
+}
+
+async function setOrderStatus(id, st) {
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  o.status = st;
+  localStorage.setItem('jmc_orders_fb', JSON.stringify(orders));
+  openOrderDetail(id);
+  renderDashboard();
+  renderOrders();
+  await pushToFirebase();
+}
+
+async function addPayment(id) {
+  const o = orders.find(x => x.id === id);
+  const val = parseFloat(document.getElementById('payInput').value) || 0;
+  if (!o || val <= 0) return;
+  o.paid = Math.min(o.total, Number(o.paid || 0) + val);
+  localStorage.setItem('jmc_orders_fb', JSON.stringify(orders));
+  openOrderDetail(id);
+  renderDashboard();
+  renderOrders();
+  await pushToFirebase();
+}
+
+async function deleteOrder(id) {
+  if (!confirm('Tem certeza que deseja excluir este pedido?')) return;
+  orders = orders.filter(x => x.id !== id);
+  localStorage.setItem('jmc_orders_fb', JSON.stringify(orders));
+  closeModal('orderModal');
+  renderDashboard();
+  renderOrders();
+  await pushToFirebase();
+}
+
+function renderPriceTable() {
+  const body = document.getElementById('priceTableBody');
+  body.innerHTML = flavors.map((f, i) => `
+    <div class="price-row">
+      <div style="font-weight:600;">${f.name}</div>
+      <input type="number" step="0.01" id="pr-ped-${i}" value="${Number(f.pedaco).toFixed(2)}">
+      <input type="number" step="0.01" id="pr-peq-${i}" value="${Number(f.pequena).toFixed(2)}">
+      <input type="number" step="0.01" id="pr-grd-${i}" value="${Number(f.grande).toFixed(2)}">
+      <button type="button" onclick="removeFlavor(${i})" style="background:none;border:none;color:var(--danger);font-weight:800;cursor:pointer;" title="Remover sabor">&times;</button>
+    </div>
+  `).join('');
+}
+
+async function savePrices() {
+  flavors.forEach((f, i) => {
+    f.pedaco = parseFloat(document.getElementById(`pr-ped-${i}`).value) || 0;
+    f.pequena = parseFloat(document.getElementById(`pr-peq-${i}`).value) || 0;
+    f.grande = parseFloat(document.getElementById(`pr-grd-${i}`).value) || 0;
+  });
+  localStorage.setItem('jmc_flavors_fb', JSON.stringify(flavors));
+  await pushToFirebase();
+  alert('Tabela de valores salva e sincronizada!');
+}
+
+function openAddFlavorModal() {
+  document.getElementById('newFlvName').value = '';
+  document.getElementById('addFlavorModal').classList.add('open');
+}
+
+async function addNewFlavor() {
+  const name = document.getElementById('newFlvName').value.trim();
+  if (!name) return alert('Digite o nome do sabor.');
+  const pedaco = parseFloat(document.getElementById('newFlvPed').value) || 0;
+  const pequena = parseFloat(document.getElementById('newFlvPeq').value) || 0;
+  const grande = parseFloat(document.getElementById('newFlvGrd').value) || 0;
+  const id = 'flv_' + Date.now();
+  flavors.push({ id, name, pedaco, pequena, grande });
+  localStorage.setItem('jmc_flavors_fb', JSON.stringify(flavors));
+  closeModal('addFlavorModal');
+  renderPriceTable();
+  document.getElementById('orderItemsContainer').innerHTML = '';
+  addOrderItemRow();
+  await pushToFirebase();
+  alert('Sabor "' + name + '" adicionado!');
+}
+
+async function removeFlavor(idx) {
+  if (flavors.length <= 1) return alert('É necessário manter pelo menos 1 sabor.');
+  if (!confirm('Remover o sabor "' + flavors[idx].name + '"?')) return;
+  flavors.splice(idx, 1);
+  localStorage.setItem('jmc_flavors_fb', JSON.stringify(flavors));
+  renderPriceTable();
+  await pushToFirebase();
+}
+
+function askMarcia() {
+  const inp = document.getElementById('marciaInput');
+  const q = inp.value.trim();
+  if (!q) return;
+  const chat = document.getElementById('marciaChat');
+  chat.innerHTML += `<div class="msg user">${q}</div>`;
+  inp.value = '';
+
+  const ql = q.toLowerCase();
+  const abertos = orders.filter(o => o.status !== 'Entregue' && o.status !== 'Cancelado');
+  const aReceber = orders.filter(o => o.status !== 'Cancelado').reduce((s, o) => s + Math.max(0, o.total - o.paid), 0);
+  const totalVendido = orders.filter(o => o.status !== 'Cancelado').reduce((s, o) => s + o.total, 0);
+
+  let reply = `Temos <strong>${abertos.length}</strong> pedido(s) em aberto, <strong>${fmtMoney(totalVendido)}</strong> vendidos e <strong>${fmtMoney(aReceber)}</strong> a receber.`;
+  if (ql.includes('receber') || ql.includes('falta')) {
+    reply = `O valor total a receber dos pedidos ativos é de <strong>${fmtMoney(aReceber)}</strong>.`;
+  } else if (ql.includes('aberto') || ql.includes('entrega')) {
+    reply = `Você tem <strong>${abertos.length}</strong> pedido(s) em aberto na fila.`;
+  }
+
+  setTimeout(() => {
+    chat.innerHTML += `<div class="msg bot">${reply}</div>`;
+    chat.scrollTop = chat.scrollHeight;
+  }, 200);
+}
+
+function openAuthModal() {
+  document.getElementById('cfgUser').value = auth.user || 'jmcakes';
+  document.getElementById('cfgPass').value = auth.pass || '';
+  document.getElementById('btnLockNow').style.display = auth.pass ? 'inline-flex' : 'none';
+  document.getElementById('authModal').classList.add('open');
+}
+
+async function saveAuth() {
+  const u = document.getElementById('cfgUser').value.trim() || 'jmcakes';
+  const p = document.getElementById('cfgPass').value.trim();
+  auth = { user: u, pass: p };
+  localStorage.setItem('jmc_auth_fb', JSON.stringify(auth));
+  if (p) sessionStorage.setItem('jmc_unlocked', '1');
+  closeModal('authModal');
+  await pushToFirebase();
+  alert(p ? 'Senha cadastrada e sincronizada na nuvem!' : 'Acesso livre sem senha ativado!');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// Init
+const optsDate = { weekday: 'long', day: 'numeric', month: 'long' };
+document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('pt-BR', optsDate);
+document.getElementById('ordDate').value = new Date().toISOString().slice(0, 10);
+
+checkLockScreen();
+addOrderItemRow();
+renderDashboard();
+pullFromFirebase();
+setInterval(() => pullFromFirebase(false), 6000);
+</script>
+</body>
+</html>
