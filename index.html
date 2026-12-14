@@ -891,8 +891,8 @@ function addOrderItemRow(existing = null) {
     <div class="item-row-bot">
       <select class="it-format" onchange="onItemSelectionChange(this)">
         <option value="pedaco" ${fmt === 'pedaco' ? 'selected' : ''}>Pedaço</option>
-        <option value="pequena" ${fmt === 'pequena' ? 'selected' : ''}>Bolo inteiro · forma pequena</option>
-        <option value="grande" ${fmt === 'grande' ? 'selected' : ''}>Bolo inteiro · forma grande</option>
+        <option value="pequena" ${fmt === 'pequena' ? 'selected' : ''}>Forma pequena</option>
+        <option value="grande" ${fmt === 'grande' ? 'selected' : ''}>Forma grande</option>
       </select>
       <div class="price-unit-wrap">
         <span>R$</span>
@@ -987,8 +987,8 @@ async function saveOrder() {
 
 // --- LISTAGEM E DETALHES ---
 function formatLabel(fmt) {
-  if (fmt === 'pequena') return 'Bolo inteiro · forma pequena';
-  if (fmt === 'grande') return 'Bolo inteiro · forma grande';
+  if (fmt === 'pequena') return 'Forma pequena';
+  if (fmt === 'grande') return 'Forma grande';
   return 'Pedaço';
 }
 
