@@ -458,6 +458,10 @@
         <button type="button" class="btn btn-sm btn-outline" onclick="addOrderItemRow()">+ Adicionar item</button>
       </div>
       <div id="orderItemsContainer"></div>
+      <div class="form-group">
+  <label>Taxa de entrega (R$)</label>
+  <input type="number" id="orderDeliveryFee" step="0.01" min="0" placeholder="0,00" oninput="updateOrderTotalPreview()">
+</div>
       <div class="total-edit-box">
         <div>
           <div style="font-weight:600; color:var(--muted); font-size:13px;">Total do Pedido:</div>
@@ -799,6 +803,7 @@ async function savePrices() {
 // --- NOVO E EDITAR PEDIDO ---
 function openNewOrder() {
   document.getElementById('editOrderId').value = '';
+  document.getElementById('orderDeliveryFee').value = '';
   document.getElementById('formOrderTitle').textContent = 'Novo Pedido';
   document.getElementById('formOrderSub').textContent = 'Preencha os dados e itens do pedido';
   document.getElementById('cancelEditBtn').style.display = 'none';
@@ -844,6 +849,7 @@ function editExistingOrder(id) {
   } else {
     addOrderItemRow();
   }
+  document.getElementById('orderDeliveryFee').value = ord.deliveryFee ? Number(ord.deliveryFee).toFixed(2) : '';
   document.getElementById('ordCustomTotal').value = Number(ord.total || 0).toFixed(2);
   switchView('novo');
 }
@@ -931,7 +937,8 @@ function updateOrderTotalPreview() {
     const unitPrice = parseFloat(row.querySelector('.it-unit-price').value) || 0;
     total += unitPrice * qty;
   });
-  document.getElementById('ordCustomTotal').value = total.toFixed(2);
+  const fee = parseFloat(document.getElementById('orderDeliveryFee').value) || 0;
+document.getElementById('ordCustomTotal').value = (total + fee).toFixed(2);
   return total;
 }
 
@@ -958,6 +965,7 @@ async function saveOrder() {
   const editId = document.getElementById('editOrderId').value;
   const orderObj = {
     id: editId || ('ord_' + Date.now()),
+    deliveryFee: parseFloat(document.getElementById('orderDeliveryFee').value) || 0,
     client,
     phone: document.getElementById('ordPhone').value.trim(),
     deliveryType: document.getElementById('ordDeliveryType').value,
