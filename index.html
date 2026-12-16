@@ -1,1259 +1,251 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>JM Cakes - Controle de Pedidos</title>
+<meta charset="utf-8">
+<title>JMcakes · Controle de pedidos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:wght@400;500;700&display=swap">
 <style>
-  :root {
-    --bg: #f8f9fa;
-    --card: #ffffff;
-    --primary: #0f5c54;
-    --primary-hover: #0a423c;
-    --text: #1e293b;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --danger: #dc2626;
-    --warning: #d97706;
-    --success: #16a34a;
-    --info: #2563eb;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
-  
-  /* Header */
-  header {
-    background: var(--card);
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    position: sticky;
-    top: 0;
-    z-index: 50;
-  }
-  .brand h1 { font-family: Georgia, serif; font-size: 20px; color: var(--text); line-height: 1.1; }
-  .brand span { font-size: 10px; letter-spacing: 1.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
-  .header-actions { display: flex; gap: 8px; align-items: center; }
-  .cloud-btn {
-    background: #ecfdf5;
-    color: #065f46;
-    border: 1px solid #a7f3d0;
-    padding: 6px 10px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
-  }
-  .cloud-btn.offline { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
-  .cloud-btn.offline .dot { background: #ef4444; }
-  .lock-btn {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    font-size: 15px;
-  }
-
-  /* Container & Views */
-  .container { max-width: 600px; margin: 0 auto; padding: 16px; }
-  .view { display: none; }
-  .view.active { display: block; }
-  .page-title { font-family: Georgia, serif; font-size: 24px; margin-bottom: 4px; }
-  .page-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
-
-  /* Cards */
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 16px;
-    margin-bottom: 14px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-  }
-  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-  .stat-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 14px;
-  }
-  .stat-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px; }
-  .stat-val { font-family: Georgia, serif; font-size: 24px; font-weight: 700; margin-top: 6px; color: var(--text); }
-  .stat-val.green { color: var(--primary); }
-  .stat-val.amber { color: var(--warning); }
-
-  /* Buttons */
-  .btn {
-    background: var(--primary);
-    color: #fff;
-    border: none;
-    padding: 11px 16px;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-  }
-  .btn:active { background: var(--primary-hover); }
-  .btn-block { width: 100%; }
-  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
-  .btn-danger { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
-  .btn-sm { padding: 7px 12px; font-size: 12px; }
-
-  /* Forms */
-  .form-group { margin-bottom: 12px; }
-  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
-  input, select, textarea {
-    width: 100%;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    font-size: 14px;
-    background: #fff;
-    color: var(--text);
-  }
-  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
-  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-  /* Item Builder */
-  .item-row {
-    background: #f8fafc;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px;
-    margin-bottom: 10px;
-  }
-  .item-row-top { display: grid; grid-template-columns: 1fr 68px; gap: 8px; margin-bottom: 8px; }
-  .item-row-bot { display: grid; grid-template-columns: 1fr 95px auto; gap: 8px; align-items: center; }
-  .price-unit-wrap { position: relative; }
-  .price-unit-wrap span {
-    position: absolute;
-    left: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
-    pointer-events: none;
-  }
-  .price-unit-wrap input { padding-left: 26px; text-align: right; font-weight: 600; }
-
-  /* Total Editable Box */
-  .total-edit-box {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-top: 10px;
-    border-top: 1px solid var(--border);
-    margin-top: 6px;
-    gap: 10px;
-  }
-  .total-input-wrap {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: #ecfdf5;
-    border: 1px solid #a7f3d0;
-    border-radius: 10px;
-    padding: 4px 10px;
-  }
-  .total-input-wrap span { font-weight: 700; color: var(--primary); font-size: 16px; }
-  .total-input-wrap input {
-    border: none;
-    background: transparent;
-    padding: 4px 0;
-    width: 95px;
-    text-align: right;
-    font-size: 19px;
-    font-weight: 700;
-    color: var(--primary);
-  }
-
-  /* Order List */
-  .order-item {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px;
-    margin-bottom: 10px;
-    cursor: pointer;
-  }
-  .order-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
-  .order-name { font-weight: 700; font-size: 15px; }
-  .order-meta { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-  .order-bottom { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 8px; margin-top: 6px; font-size: 13px; }
-  
-  .badge {
-    padding: 3px 9px;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: 700;
-  }
-  .st-Novo { background: #e0f2fe; color: #0369a1; }
-  .st-Em\ produção { background: #fef3c7; color: #b45309; }
-  .st-Pronto { background: #dcfce7; color: #15803d; }
-  .st-Entregue { background: #f1f5f9; color: #475569; }
-  .st-Cancelado { background: #fee2e2; color: #b91c1c; }
-
-  /* Prices Table - Fully Editable */
-  .price-header {
-    display: grid;
-    grid-template-columns: 1.5fr 0.85fr 0.85fr 0.85fr 28px;
-    gap: 6px;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--muted);
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--border);
-    align-items: center;
-  }
-  .price-row {
-    display: grid;
-    grid-template-columns: 1.5fr 0.85fr 0.85fr 0.85fr 28px;
-    gap: 6px;
-    padding: 8px 0;
-    border-bottom: 1px solid #f1f5f9;
-    align-items: center;
-  }
-  .price-row input {
-    padding: 7px 6px;
-    font-size: 13px;
-    border-radius: 8px;
-  }
-  .price-row input.num-inp { text-align: right; font-weight: 600; }
-  .del-flavor {
-    background: none;
-    border: none;
-    color: var(--danger);
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    text-align: center;
-  }
-
-  /* Bottom Nav */
-  nav.bottom-nav {
-    position: fixed;
-    bottom: 0; left: 0; right: 0;
-    background: var(--card);
-    border-top: 1px solid var(--border);
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    padding: 6px 0 10px;
-    z-index: 50;
-  }
-  .nav-btn {
-    background: none;
-    border: none;
-    color: var(--muted);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .nav-btn.active { color: var(--primary); }
-  .nav-icon { font-size: 18px; }
-
-  /* Modal */
-  .modal-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.55);
-    z-index: 100;
-    padding: 16px;
-    overflow-y: auto;
-    align-items: flex-start;
-    justify-content: center;
-  }
-  .modal-backdrop.open { display: flex; }
-  .modal-box {
-    background: #fff;
-    border-radius: 16px;
-    width: 100%;
-    max-width: 500px;
-    padding: 18px;
-    margin-top: 20px;
-    margin-bottom: 30px;
-  }
-  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-  .modal-close { background: none; border: none; font-size: 22px; color: var(--muted); cursor: pointer; }
-  .status-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
-  .pill {
-    padding: 6px 11px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-    border: 1px solid var(--border);
-    background: #fff;
-    cursor: pointer;
-  }
-  .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .finance-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin: 12px 0; }
-  .fin-line { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
-
-  /* Chat IA */
-  .chat-box { height: 320px; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #fff; margin-bottom: 10px; }
-  .msg { padding: 9px 12px; border-radius: 12px; margin-bottom: 8px; font-size: 13px; max-width: 85%; line-height: 1.4; }
-  .msg.bot { background: #f1f5f9; color: var(--text); }
-  .msg.user { background: var(--primary); color: #fff; margin-left: auto; }
-
-  /* Toast */
-  .toast {
-    position: fixed;
-    top: 70px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #0f172a;
-    color: #fff;
-    padding: 9px 16px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 600;
-    z-index: 200;
-    display: none;
-  }
+:root{--creme:#F5EBD7;--papel:#FFFAF0;--choc:#3A2218;--c2:#6B4A3A;--framb:#A8364D;--ouro:#B98A3B;--linha:#E3D3B4;--ok:#3F7A4F;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--creme);color:var(--choc);font:16px/1.45 "DM Sans",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 110px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 0 12px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo svg{width:40px;height:30px;flex:none}
+.logo b{display:block;font:700 26px/1 "Fraunces",Georgia,serif}.logo b i{font-style:normal;color:var(--framb)}
+.logo small{font-size:12px;color:var(--c2)}
+.nuv{font-size:13px;font-weight:500;border:1px solid var(--linha);background:var(--papel);border-radius:99px;padding:6px 12px;white-space:nowrap}
+.nuv:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
+.nuv.off:before{background:var(--ouro)}
+h1{margin:6px 0 2px;font:700 30px "Fraunces",Georgia,serif}
+h2{margin:0;font:700 22px "Fraunces",Georgia,serif}h3{margin:0;font:700 18px "Fraunces",Georgia,serif}
+.sub{color:var(--c2);font-size:14px}
+.topo{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.btn{background:var(--framb);color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer}
+.btn.dk{background:var(--choc);color:var(--creme)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.st,.box,.card{background:var(--papel);border:1px solid var(--linha);border-radius:14px;padding:14px}
+.st span{display:block;font-size:13px;color:var(--c2)}.st strong{font:700 24px "Fraunces",Georgia,serif}
+.st.o strong{color:#B3680F}.st.g strong{color:var(--ok)}
+.box{margin-bottom:12px}
+.lin{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--linha)}
+.lin:first-of-type{border-top:0}
+.tabs{display:flex;background:var(--papel);border:1px solid var(--linha);border-radius:14px;padding:4px;gap:4px;margin-bottom:10px}
+.tabs button{flex:1;border:0;background:none;padding:11px 6px;border-radius:10px;font-weight:500;color:var(--c2);cursor:pointer}
+.tabs button.on{background:var(--choc);color:var(--creme)}
+.fl{display:flex;gap:8px;margin-bottom:10px}
+.chip{border:1px solid var(--linha);background:var(--creme);border-radius:99px;padding:7px 13px;font-size:14px;font-weight:500;cursor:pointer;text-decoration:none;color:var(--choc);display:inline-block}
+.chip.on{border-color:var(--ouro);background:#F0DDB4}
+.s-Novo{background:#DCEBF7;color:#1B5E8F}.s-Em.produção,.s-Emprodução{background:#F6DDA8;color:#7A5200}.s-Pronto{background:#E4DAF3;color:#5B3B93}.s-Entregue{background:#D3E8D6;color:#285F37}.s-Cancelado{background:#EAD9D9;color:#8A2B2B}
+.tag{border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;border:0;cursor:default;white-space:nowrap}
+.card{margin-bottom:10px;cursor:pointer}
+.l1{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.det{color:var(--c2);font-size:14px;margin:3px 0}
+.its{border-top:1px dashed var(--linha);margin-top:8px;padding-top:8px;font-size:15px}
+.fala{color:#B3680F;font-weight:700}
+.vazio{text-align:center;color:var(--c2);padding:30px 10px}
+label{display:block;font-size:14px;font-weight:500;color:var(--c2);margin:10px 0 4px}
+input,select,textarea{width:100%;border:1px solid var(--linha);background:#fff;border-radius:10px;padding:11px 12px;font-size:16px}
+.p2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.it{background:var(--creme);border:1px solid var(--linha);border-radius:12px;padding:10px;margin:10px 0;display:grid;gap:8px}
+.it .r{display:grid;grid-template-columns:1fr 84px;gap:8px}.it .r2{display:grid;grid-template-columns:1fr 110px 44px;gap:8px}
+.x{border:1px solid #E8BDBD;background:#FBEAEA;color:#A11;border-radius:10px;cursor:pointer;font-size:16px}
+.x.sure{background:#A11;color:#fff}
+.tot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}.tot input{width:150px;font-weight:700;font-size:20px;text-align:right}
+.vt{display:grid;grid-template-columns:1fr 70px 70px 70px 34px;gap:5px;margin-bottom:6px;align-items:center}
+.vt input{padding:9px 6px}.vt.h{font-size:13px;font-weight:700;color:var(--c2)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--papel);border-top:1px solid var(--linha);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);z-index:4}
+nav div{display:flex;width:100%;max-width:640px}
+nav button{flex:1;border:0;background:none;padding:9px 1px 8px;font-size:11px;font-weight:500;color:var(--c2);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:20px;line-height:1}nav button.on{color:var(--framb);font-weight:700}
+.back{position:fixed;inset:0;background:rgba(58,34,24,.5);z-index:9;display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet{background:var(--papel);width:100%;max-width:600px;max-height:90%;overflow:auto;border-radius:20px;padding:18px}
+.ans{white-space:pre-wrap;background:var(--papel);border:1px solid var(--linha);border-radius:14px;padding:14px;margin-top:12px;min-height:60px}
+.lockb{border:1px solid var(--linha);background:var(--papel);border-radius:12px;padding:6px 10px;font-size:18px;cursor:pointer}
+:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
 </style>
 </head>
 <body>
-
-<div id="toast" class="toast"></div>
-
+<div class="wrap">
 <header>
-  <div class="brand">
-    <h1>JM Cakes</h1>
-    <span>Controle de Pedidos</span>
-  </div>
-  <div class="header-actions">
-    <button id="cloudBtn" class="cloud-btn" onclick="syncNow()">
-      <span class="dot"></span>
-      <span id="cloudText">Nuvem OK</span>
-    </button>
-    <button class="lock-btn" onclick="openAuthModal()" title="Usuário e Senha">🔒</button>
-  </div>
+  <div class="logo"><svg viewBox="0 0 46 34" aria-hidden="true"><path d="M3 28 L6 8 L16 18 L23 4 L30 18 L40 8 L43 28 Z" fill="#B98A3B"/><rect x="3" y="28" width="40" height="5" rx="2" fill="#B98A3B"/><circle cx="6" cy="7" r="3" fill="#A8364D"/><circle cx="23" cy="3.5" r="3" fill="#A8364D"/><circle cx="40" cy="7" r="3" fill="#A8364D"/></svg><div><b>JM<i>cakes</i></b><small>Controle de pedidos</small></div></div>
+  <div style="display:flex;gap:8px;align-items:center"><span class="nuv off" id="nuv">Conectando…</span><button class="lockb" data-act="lock" aria-label="Acesso e senha">🔒</button></div>
 </header>
-
-<div class="container">
-
-  <!-- VIEW 1: PAINEL -->
-  <div id="view-painel" class="view active">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-      <div>
-        <h2 class="page-title">Painel</h2>
-        <div class="page-sub" id="todayDate" style="margin-bottom:0;"></div>
-      </div>
-      <button class="btn" onclick="openNewOrder()">+ Novo pedido</button>
-    </div>
-
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">Pedidos em aberto</div>
-        <div class="stat-val" id="statOpen">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Entregas de hoje</div>
-        <div class="stat-val amber" id="statToday">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">A receber</div>
-        <div class="stat-val amber" id="statDue">R$ 0,00</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Recebido no mês</div>
-        <div class="stat-val green" id="statPaid">R$ 0,00</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3 style="font-size:15px; margin-bottom:10px;">📅 Próximas entregas</h3>
-      <div id="upcomingList"><p style="font-size:13px; color:var(--muted);">Nenhuma entrega pendente.</p></div>
-    </div>
-
-    <div class="card">
-      <h3 style="font-size:15px; margin-bottom:10px;">🕒 Últimos pedidos</h3>
-      <div id="recentList"><p style="font-size:13px; color:var(--muted);">Nenhum pedido cadastrado.</p></div>
-    </div>
-  </div>
-
-  <!-- VIEW 2: PEDIDOS -->
-  <div id="view-pedidos" class="view">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h2 class="page-title">Pedidos</h2>
-      <button class="btn btn-sm" onclick="openNewOrder()">+ Novo</button>
-    </div>
-    <div class="row-2" style="margin-bottom:12px;">
-      <input type="text" id="searchOrder" placeholder="Buscar cliente ou sabor..." oninput="renderOrders()">
-      <select id="filterStatus" onchange="renderOrders()">
-        <option value="Todos">Todos os status</option>
-        <option value="Novo">Novo</option>
-        <option value="Em produção">Em produção</option>
-        <option value="Pronto">Pronto</option>
-        <option value="Entregue">Entregue</option>
-        <option value="Cancelado">Cancelado</option>
-      </select>
-    </div>
-    <div id="ordersList"></div>
-  </div>
-
-  <!-- VIEW 3: NOVO / EDITAR PEDIDO -->
-  <div id="view-novo" class="view">
-    <h2 class="page-title" id="formOrderTitle">Novo Pedido</h2>
-    <p class="page-sub" id="formOrderSub">Preencha os dados e itens do pedido</p>
-
-    <div class="card">
-      <input type="hidden" id="editOrderId" value="">
-      <div class="form-group">
-        <label>Nome do Cliente *</label>
-        <input type="text" id="ordClient" placeholder="Ex: Ana Paula">
-      </div>
-      <div class="row-2">
-        <div class="form-group">
-          <label>WhatsApp / Telefone</label>
-          <input type="tel" id="ordPhone" placeholder="(11) 99999-9999">
-        </div>
-        <div class="form-group">
-          <label>Tipo de Entrega</label>
-          <select id="ordDeliveryType">
-            <option value="Entrega">Entrega</option>
-            <option value="Retirada">Retirada</option>
-          </select>
-        </div>
-      </div>
-      <div class="row-2">
-        <div class="form-group">
-          <label>Data *</label>
-          <input type="date" id="ordDate">
-        </div>
-        <div class="form-group">
-          <label>Horário *</label>
-          <input type="time" id="ordTime" value="15:00">
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Endereço (se for entrega)</label>
-        <input type="text" id="ordAddress" placeholder="Rua, número, bairro">
-      </div>
-    </div>
-
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="font-size:15px;">🍰 Itens do Pedido</h3>
-        <button type="button" class="btn btn-sm btn-outline" onclick="addOrderItemRow()">+ Adicionar item</button>
-      </div>
-      <div id="orderItemsContainer"></div>
-      <div class="form-group">
-  <label>Taxa de entrega (R$)</label>
-  <input type="number" id="orderDeliveryFee" step="0.01" min="0" placeholder="0,00" oninput="updateOrderTotalPreview()">
+<main id="app"></main>
 </div>
-      <div class="total-edit-box">
-        <div>
-          <div style="font-weight:600; color:var(--muted); font-size:13px;">Total do Pedido:</div>
-          <div style="font-size:11px; color:var(--muted);">Calculado ou editável</div>
-        </div>
-        <div class="total-input-wrap">
-          <span>R$</span>
-          <input type="number" id="ordCustomTotal" step="0.01" value="10.50">
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="row-2">
-        <div class="form-group">
-          <label>Valor já pago (Sinal R$)</label>
-          <input type="number" id="ordPaid" step="0.01" value="0">
-        </div>
-        <div class="form-group">
-          <label>Status</label>
-          <select id="ordStatus">
-            <option value="Novo">Novo</option>
-            <option value="Em produção">Em produção</option>
-            <option value="Pronto">Pronto</option>
-            <option value="Entregue">Entregue</option>
-            <option value="Cancelado">Cancelado</option>
-          </select>
-        </div>
-      </div>
-      <div class="form-group" style="margin-bottom:0;">
-        <label>Observações</label>
-        <textarea id="ordNotes" rows="2" placeholder="Ex: Escrever parabéns, sem coco, etc."></textarea>
-      </div>
-    </div>
-
-    <div style="display:flex; gap:10px;">
-      <button type="button" id="cancelEditBtn" class="btn btn-outline" style="display:none; flex:1;" onclick="cancelOrderEdit()">Cancelar</button>
-      <button type="button" class="btn btn-block" style="flex:2;" onclick="saveOrder()">Salvar Pedido</button>
-    </div>
-  </div>
-
-  <!-- VIEW 4: VALORES (100% EDITÁVEL) -->
-  <div id="view-valores" class="view">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-      <h2 class="page-title">Valores</h2>
-      <div style="display:flex; gap:6px;">
-        <button class="btn btn-sm btn-outline" onclick="addFlavor()">+ Sabor</button>
-        <button class="btn btn-sm" onclick="savePrices()">Salvar Tabela</button>
-      </div>
-    </div>
-    <p class="page-sub">Toque em qualquer nome ou valor abaixo para editar e depois clique em <b>Salvar Tabela</b>.</p>
-
-    <div class="card" style="padding:12px;">
-      <div class="price-header">
-        <div>Sabor</div>
-        <div style="text-align:right;">Pedaço</div>
-        <div style="text-align:right;">F. Peq</div>
-        <div style="text-align:right;">F. Grd</div>
-        <div></div>
-      </div>
-      <div id="pricesTableContainer"></div>
-    </div>
-  </div>
-
-  <!-- VIEW 5: IA MÁRCIA -->
-  <div id="view-ia" class="view">
-    <h2 class="page-title">IA Márcia ✨</h2>
-    <p class="page-sub">Assistente inteligente da JM Cakes</p>
-    <div class="card">
-      <div id="chatBox" class="chat-box">
-        <div class="msg bot">Olá! Sou a <b>IA Márcia</b>. Pergunte sobre o faturamento, pedidos de hoje, o que falta receber ou sabores mais pedidos!</div>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <input type="text" id="chatInput" placeholder="Ex: Quanto tenho para receber?" onkeypress="if(event.key==='Enter') askMarcia()">
-        <button class="btn" onclick="askMarcia()">Enviar</button>
-      </div>
-    </div>
-  </div>
-
-</div>
-
-<!-- MODAL DETALHES DO PEDIDO -->
-<div id="orderModal" class="modal-backdrop">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3 style="font-family:Georgia, serif; font-size:20px;">Detalhes do Pedido</h3>
-      <button class="modal-close" onclick="closeOrderModal()">&times;</button>
-    </div>
-    <div id="modalOrderContent"></div>
-  </div>
-</div>
-
-<!-- MODAL USUÁRIO E SENHA -->
-<div id="authModal" class="modal-backdrop">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3 style="font-family:Georgia, serif; font-size:19px;">🔒 Acesso e Senha</h3>
-      <button class="modal-close" onclick="closeAuthModal()">&times;</button>
-    </div>
-    <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Opcional: cadastre um usuário e senha para proteger o app. Sincroniza na nuvem.</p>
-    <div class="form-group">
-      <label>Usuário</label>
-      <input type="text" id="authUser" placeholder="Ex: jmcakes">
-    </div>
-    <div class="form-group">
-      <label>Senha</label>
-      <input type="password" id="authPass" placeholder="Digite uma senha">
-    </div>
-    <div style="display:flex; gap:8px;">
-      <button class="btn btn-outline" style="flex:1;" onclick="clearAuth()">Remover Senha</button>
-      <button class="btn" style="flex:1;" onclick="saveAuth()">Salvar Senha</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL LOGIN (SE SENHA ATIVA) -->
-<div id="loginLockModal" class="modal-backdrop" style="background:rgba(15,23,42,0.92); z-index:300;">
-  <div class="modal-box" style="margin-top:80px;">
-    <h3 style="font-family:Georgia, serif; font-size:22px; margin-bottom:4px;">JM Cakes</h3>
-    <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Digite usuário e senha para entrar</p>
-    <div class="form-group">
-      <label>Usuário</label>
-      <input type="text" id="loginUser">
-    </div>
-    <div class="form-group">
-      <label>Senha</label>
-      <input type="password" id="loginPass" onkeypress="if(event.key==='Enter') checkLogin()">
-    </div>
-    <button class="btn btn-block" onclick="checkLogin()">Entrar</button>
-  </div>
-</div>
-
-<nav class="bottom-nav">
-  <button class="nav-btn active" onclick="switchView('painel', this)"><span class="nav-icon">📊</span>Painel</button>
-  <button class="nav-btn" onclick="switchView('pedidos', this)"><span class="nav-icon">📋</span>Pedidos</button>
-  <button class="nav-btn" onclick="openNewOrder()"><span class="nav-icon">➕</span>Novo</button>
-  <button class="nav-btn" onclick="switchView('valores', this)"><span class="nav-icon">💲</span>Valores</button>
-  <button class="nav-btn" onclick="switchView('ia', this)"><span class="nav-icon">✨</span>IA Márcia</button>
-</nav>
+<nav><div id="nav"></div></nav>
+<div id="modal"></div>
 
 <script>
-const FIREBASE_URL = "https://jmcakes-oficial-default-rtdb.firebaseio.com/jmcakes.json";
+(function(){
+var ST=['Novo','Em produção','Pronto','Entregue','Cancelado'],TP=['Pedaço','Forma pequena','Forma grande'];
+var S={sabores:[],pedidos:[]},DB=null,SMP=null,V='painel',sub='pedaco',filt='abertos',sab='',F=null,M=null,delId=null,dirty={},busy=false;
+var AC=null,acReady=false,LK=false,unlocked=false;try{unlocked=localStorage.getItem('jmcakes-ok')==='1'||sessionStorage.getItem('jmcakes-ok')==='1'}catch(e){}
+function sha(t){return crypto.subtle.digest('SHA-256',new TextEncoder().encode('jmcakes:'+t)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return x.toString(16).padStart(2,'0')}).join('')})}
+function loginHTML(){return'<form id="lf" class="box" style="margin-top:30px"><h2>🔒 Entrar</h2><label>Usuário</label><input id="lu" name="username" autocomplete="username"><label>Senha</label><input id="lp" name="password" type="password" autocomplete="current-password"><label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input id="lk" type="checkbox" checked style="width:auto"> Manter conectado neste aparelho</label><button class="btn dk" type="submit" style="width:100%;margin-top:12px">Entrar</button><div id="lerr" class="det" style="color:var(--framb);margin-top:8px"></div></form>'}
+function lockHTML(){return'<div class="back" data-act="closeL"><div class="sheet"><div class="l1"><h2>🔒 Acesso e senha</h2><button class="x" data-act="closeL" style="padding:6px 12px">✕</button></div><p class="det">Opcional: cadastre um usuário e senha para proteger o app. Sincroniza na nuvem.</p><label>Usuário</label><input id="au" autocomplete="username" value="'+esc(AC?AC.user:'')+'"><label>Senha</label><input id="ap" type="password" autocomplete="new-password" placeholder="'+(AC?'Digite a nova senha':'Crie uma senha')+'"><div id="aerr" class="det" style="color:var(--framb);margin-top:6px"></div><div class="p2" style="margin-top:12px"><button class="chip" style="padding:12px;text-align:center" data-act="remAc">Remover senha</button><button class="btn dk" data-act="saveAc">Salvar senha</button></div>'+(AC?'<button class="chip" style="width:100%;margin-top:10px;padding:12px;text-align:center" data-act="sair">Sair deste aparelho</button>':'')+'</div></div>'}
+var $=function(i){return document.getElementById(i)};
+var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var brl=function(n){return(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
+var pad=function(n){return String(n).padStart(2,'0')};
+var hoje=function(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+var dBR=function(d){return d?d.split('-').reverse().join('/'):'Sem data'};
+var calc=function(o){return o.itens.reduce(function(a,i){return a+i.qtd*i.preco},0)+(o.taxa||0)};
+var tot=function(o){return o.totalManual!=null?o.totalManual:calc(o)};
+var rec=function(o){return(o.pag||[]).reduce(function(a,p){return a+p.v},0)};
+var aberto=function(o){return o.status!=='Entregue'&&o.status!=='Cancelado'};
+var falta=function(o){return o.status==='Cancelado'?0:Math.max(0,tot(o)-rec(o))};
+var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
+var porData=function(a,b){return((a.data||'9999')+(a.hora||'')).localeCompare((b.data||'9999')+(b.hora||''))};
+var preco=function(nome,tp){var s=S.sabores.filter(function(x){return x.nome===nome})[0];return s?(tp==='Pedaço'?s.pp:tp==='Forma pequena'?s.pq:s.pg):0};
+var opts=function(list,v){return list.map(function(x){return'<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>'}).join('')};
 
-const DEFAULT_PRICES = [
-  { id: "f1", name: "Bem casado", pedaco: 10.50, pequena: 110.00, grande: 200.00 },
-  { id: "f2", name: "Abacaxi", pedaco: 10.50, pequena: 110.00, grande: 200.00 },
-  { id: "f3", name: "Maracujá", pedaco: 10.50, pequena: 110.00, grande: 200.00 },
-  { id: "f4", name: "Leite ninho", pedaco: 10.50, pequena: 110.00, grande: 200.00 },
-  { id: "f5", name: "Prestígio", pedaco: 10.50, pequena: 110.00, grande: 200.00 },
-  { id: "f6", name: "Brigadeiro c/ doce de leite", pedaco: 12.00, pequena: 130.00, grande: 230.00 },
-  { id: "f7", name: "Briganinho (brigadeiro c/ leite ninho)", pedaco: 12.00, pequena: 130.00, grande: 230.00 },
-  { id: "f8", name: "Brigajá (brigadeiro c/ maracujá)", pedaco: 12.00, pequena: 130.00, grande: 230.00 },
-  { id: "f9", name: "Brigadeiro", pedaco: 12.00, pequena: 130.00, grande: 230.00 },
-  { id: "f10", name: "Leite ninho c/ Morango", pedaco: 12.00, pequena: 130.00, grande: 230.00 },
-  { id: "f11", name: "Brigadeiro com Creme de Cereja", pedaco: 13.00, pequena: 150.00, grande: 150.00 }
-];
+/* dados */
+function persist(){try{localStorage.setItem('jmcakes-v3',JSON.stringify(S))}catch(e){}}
+function upsert(col,o){var a=S[col],i=a.map(function(x){return x.id}).indexOf(o.id);if(i<0)a.push(o);else a[i]=o;if(DB)DB.doc(col+'/'+o.id).set(o).catch(function(){$('nuv').textContent='Erro ao salvar';$('nuv').className='nuv off'});else persist()}
+function remove(col,id){S[col]=S[col].filter(function(x){return x.id!==id});if(DB)DB.doc(col+'/'+id).delete().catch(function(){});else persist()}
 
-let appData = {
-  orders: [],
-  prices: JSON.parse(JSON.stringify(DEFAULT_PRICES)),
-  auth: null,
-  updatedAt: 0
+var FB_URL='https://jmcakes-oficial-default-rtdb.firebaseio.com';
+var SEED={"sabores": {"s1": {"j": "{\"nome\": \"Bem casado\", \"ordem\": 1, \"pg\": 200, \"pp\": 10.5, \"pq\": 110}"}, "s10": {"j": "{\"nome\": \"Leite ninho c/ morango\", \"ordem\": 10, \"pg\": 230, \"pp\": 12, \"pq\": 130}"}, "s11": {"j": "{\"nome\": \"Brigadeiro com Creme de Cereja\", \"ordem\": 11, \"pg\": 250, \"pp\": 13, \"pq\": 150}"}, "s2": {"j": "{\"nome\": \"Abacaxi\", \"ordem\": 2, \"pg\": 200, \"pp\": 10.5, \"pq\": 110}"}, "s3": {"j": "{\"nome\": \"Maracujá\", \"ordem\": 3, \"pg\": 200, \"pp\": 10.5, \"pq\": 110}"}, "s4": {"j": "{\"nome\": \"Leite ninho\", \"ordem\": 4, \"pg\": 200, \"pp\": 10.5, \"pq\": 110}"}, "s5": {"j": "{\"nome\": \"Prestígio\", \"ordem\": 5, \"pg\": 200, \"pp\": 10.5, \"pq\": 110}"}, "s6": {"j": "{\"nome\": \"Brigadeiro\", \"ordem\": 9, \"pg\": 230, \"pp\": 12, \"pq\": 130}"}, "s7": {"j": "{\"nome\": \"Brigadeiro c/ doce de leite\", \"ordem\": 6, \"pg\": 230, \"pp\": 12, \"pq\": 130}"}, "s8": {"j": "{\"nome\": \"Briganinho (brigadeiro c/ leite ninho)\", \"ordem\": 7, \"pg\": 230, \"pp\": 12, \"pq\": 130}"}, "s9": {"j": "{\"nome\": \"Brigajá (brigadeiro c/ maracujá)\", \"ordem\": 8, \"pg\": 230, \"pp\": 12, \"pq\": 130}"}}, "pedidos": {"mxpcqdtdxjti": {"j": "{\"cliente\": \"Paula\", \"criado\": 1797378467953, \"data\": \"2026-12-18\", \"end\": \"Rua Rússia 806 Jardim Planalto \", \"ent\": \"Entrega\", \"hora\": \"15:00\", \"id\": \"mxpcqdtdxjti\", \"itens\": [{\"nome\": \"Bem casado\", \"preco\": 10.5, \"qtd\": 3, \"tipo\": \"Pedaço\"}], \"obs\": \"\", \"pag\": [], \"status\": \"Novo\", \"taxa\": 5, \"tel\": \"\", \"totalManual\": null}"}, "mxpcrx8ryp8x": {"j": "{\"cliente\": \"Ana Dallara\", \"criado\": 1797378539787, \"data\": \"2026-12-19\", \"end\": \"Rua José de Alencar 69 Bela Vista\", \"ent\": \"Entrega\", \"hora\": \"15:00\", \"id\": \"mxpcrx8ryp8x\", \"itens\": [{\"nome\": \"Brigadeiro c/ doce de leite\", \"preco\": 130, \"qtd\": 1, \"tipo\": \"Forma pequena\"}], \"obs\": \"\", \"pag\": [{\"d\": \"2026-12-16\", \"v\": 140}], \"status\": \"Novo\", \"taxa\": 10, \"tel\": \"\", \"totalManual\": null}"}, "mxpdfktwy59a": {"j": "{\"cliente\": \"Fátima\", \"criado\": 1797379643444, \"data\": \"2026-12-18\", \"end\": \"Rua São Basílio 173 São Gabriel \", \"ent\": \"Entrega\", \"hora\": \"15:00\", \"id\": \"mxpdfktwy59a\", \"itens\": [{\"nome\": \"Bem casado\", \"preco\": 10.5, \"qtd\": 3, \"tipo\": \"Pedaço\"}], \"obs\": \"\", \"pag\": [], \"status\": \"Novo\", \"taxa\": 0, \"tel\": \"\", \"totalManual\": null}"}, "mxpdh5vcep41": {"j": "{\"cliente\": \"Val\", \"criado\": 1797379717368, \"data\": \"2026-12-18\", \"end\": \"Rua Noruega 113 Jardim das Nações \", \"ent\": \"Entrega\", \"hora\": \"15:00\", \"id\": \"mxpdh5vcep41\", \"itens\": [{\"nome\": \"Bem casado\", \"preco\": 10.5, \"qtd\": 3, \"tipo\": \"Pedaço\"}], \"obs\": \"\", \"pag\": [], \"status\": \"Novo\", \"taxa\": 0, \"tel\": \"\", \"totalManual\": null}"}, "mxpdikwfr1r5": {"j": "{\"cliente\": \"Renata\", \"criado\": 1797379783503, \"data\": \"2026-12-24\", \"end\": \"Salão Laís \", \"ent\": \"Entrega\", \"hora\": \"15:00\", \"id\": \"mxpdikwfr1r5\", \"itens\": [{\"nome\": \"Bem casado\", \"preco\": 110, \"qtd\": 1, \"tipo\": \"Forma pequena\"}], \"obs\": \"\", \"pag\": [], \"status\": \"Novo\", \"taxa\": 10, \"tel\": \"\", \"totalManual\": null}"}, "mxpdkeznwgpv": {"j": "{\"cliente\": \"Tais Katia\", \"criado\": 1797379869155, \"data\": \"2026-12-24\", \"end\": \"Salão Laís \", \"ent\": \"Entrega\", \"hora\": \"11:30\", \"id\": \"mxpdkeznwgpv\", \"itens\": [{\"nome\": \"Abacaxi\", \"preco\": 110, \"qtd\": 1, \"tipo\": \"Forma pequena\"}], \"obs\": \"\", \"pag\": [], \"status\": \"Novo\", \"taxa\": 10, \"tel\": \"\", \"totalManual\": null}"}, "mxpdpe9lcc1k": {"j": "{\"cliente\": \"Mariana Nascimento\", \"criado\": 1797380101497, \"data\": \"2026-12-24\", \"end\": \"\", \"ent\": \"Retirada\", \"hora\": \"15:00\", \"id\": \"mxpdpe9lcc1k\", \"itens\": [{\"nome\": \"Maracujá\", \"preco\": 110, \"qtd\": 1, \"tipo\": \"Forma pequena\"}], \"obs\": \"\", \"pag\": [], \"status\": \"Novo\", \"taxa\": 0, \"tel\": \"\", \"totalManual\": null}"}, "mxpdqoksh3j4": {"j": "{\"cliente\": \"Jhonathan\", \"criado\": 1797380161516, \"data\": \"2026-12-18\", \"end\": \"\", \"ent\": \"Entrega\", \"hora\": \"15:00\", \"id\": \"mxpdqoksh3j4\", \"itens\": [{\"nome\": \"Abacaxi\", \"preco\": 110, \"qtd\": 1, \"tipo\": \"Forma pequena\"}], \"obs\": \"\", \"pag\": [{\"d\": \"2026-12-15\", \"v\": 110}], \"status\": \"Novo\", \"taxa\": 0, \"tel\": \"\", \"totalManual\": 0}"}, "mxphx3nariul": {"j": "{\"cliente\": \"Dany\", \"criado\": 1797387179446, \"data\": \"2026-12-19\", \"end\": \"Rua Nepal 180 Jardim Planalto \", \"ent\": \"Entrega\", \"hora\": \"15:00\", \"id\": \"mxphx3nariul\", \"itens\": [{\"nome\": \"Bem casado\", \"preco\": 10, \"qtd\": 25, \"tipo\": \"Pedaço\"}], \"obs\": \"Taxa de entrega 10,00\\nPersonalizado.   20,00\", \"pag\": [], \"status\": \"Novo\", \"taxa\": 30, \"tel\": \"\", \"totalManual\": null}"}, "mxphzpibweg2": {"j": "{\"cliente\": \"Aline Caetano\", \"criado\": 1797387301091, \"data\": \"2026-12-13\", \"end\": \"Rua Toberto Brichesi 231 Central Parque\", \"ent\": \"Entrega\", \"hora\": \"15:00\", \"id\": \"mxphzpibweg2\", \"itens\": [{\"nome\": \"Maracujá\", \"preco\": 110, \"qtd\": 1, \"tipo\": \"Forma pequena\"}], \"obs\": \"\", \"pag\": [{\"d\": \"2026-12-15\", \"v\": 120}], \"status\": \"Entregue\", \"taxa\": 10, \"tel\": \"\", \"totalManual\": null}"}, "mxpi33b1q11r": {"j": "{\"cliente\": \"Marília\", \"criado\": 1797387458941, \"data\": \"2026-12-12\", \"end\": \"Rua Praia do Forte 465 Cond. Icarai\", \"ent\": \"Entrega\", \"hora\": \"10:00\", \"id\": \"mxpi33b1q11r\", \"itens\": [{\"nome\": \"Leite ninho c/ morango\", \"preco\": 230, \"qtd\": 1, \"tipo\": \"Forma grande\"}], \"obs\": \"\", \"pag\": [{\"d\": \"2026-12-15\", \"v\": 240}], \"status\": \"Entregue\", \"taxa\": 10, \"tel\": \"\", \"totalManual\": null}"}, "mxpi9dc4c1c5": {"j": "{\"cliente\": \"Josy\", \"criado\": 1797387751876, \"data\": \"2026-12-23\", \"end\": \"Embanor\", \"ent\": \"Entrega\", \"hora\": \"16:30\", \"id\": \"mxpi9dc4c1c5\", \"itens\": [{\"nome\": \"Brigadeiro c/ doce de leite\", \"preco\": 230, \"qtd\": 1, \"tipo\": \"Forma grande\"}], \"obs\": \"\", \"pag\": [], \"status\": \"Novo\", \"taxa\": 10, \"tel\": \"\", \"totalManual\": null}"}, "mxpibvajxwdr": {"j": "{\"cliente\": \"Paula\", \"criado\": 1797387868459, \"data\": \"2026-12-24\", \"end\": \"Rua Rússia 806 Jardim Planalto \", \"ent\": \"Entrega\", \"hora\": \"15:00\", \"id\": \"mxpibvajxwdr\", \"itens\": [{\"nome\": \"Bem casado\", \"preco\": 110, \"qtd\": 1, \"tipo\": \"Forma pequena\"}], \"obs\": \"\", \"pag\": [], \"status\": \"Novo\", \"taxa\": 10, \"tel\": \"\", \"totalManual\": null}"}, "mxpicys7llzr": {"j": "{\"cliente\": \"Karina Modesto\", \"criado\": 1797387919639, \"data\": \"2026-12-24\", \"end\": \"\", \"ent\": \"Entrega\", \"hora\": \"15:00\", \"id\": \"mxpicys7llzr\", \"itens\": [{\"nome\": \"Bem casado\", \"preco\": 110, \"qtd\": 1, \"tipo\": \"Forma pequena\"}], \"obs\": \"\", \"pag\": [], \"status\": \"Novo\", \"taxa\": 10, \"tel\": \"\", \"totalManual\": null}"}, "mxpif91cwpym": {"j": "{\"cliente\": \"Luana Steffani\", \"criado\": 1797388026240, \"data\": \"2026-12-13\", \"end\": \"Rua Bolívia 309 Jardim das Nações \", \"ent\": \"Entrega\", \"hora\": \"10:30\", \"id\": \"mxpif91cwpym\", \"itens\": [{\"nome\": \"Prestígio\", \"preco\": 110, \"qtd\": 1, \"tipo\": \"Forma pequena\"}], \"obs\": \"\", \"pag\": [{\"d\": \"2026-12-15\", \"v\": 120}], \"status\": \"Entregue\", \"taxa\": 10, \"tel\": \"\", \"totalManual\": null}"}, "mxpihppooep7": {"j": "{\"cliente\": \"Adriana Bassan\", \"criado\": 1797388141164, \"data\": \"2026-12-12\", \"end\": \"Rua Bolívia 158\", \"ent\": \"Entrega\", \"hora\": \"10:20\", \"id\": \"mxpihppooep7\", \"itens\": [{\"nome\": \"Brigadeiro c/ doce de leite\", \"preco\": 130, \"qtd\": 1, \"tipo\": \"Forma pequena\"}, {\"nome\": \"Brigadeiro c/ doce de leite\", \"preco\": 230, \"qtd\": 1, \"tipo\": \"Forma grande\"}], \"obs\": \"\", \"pag\": [{\"d\": \"2026-12-15\", \"v\": 370}], \"status\": \"Entregue\", \"taxa\": 10, \"tel\": \"\", \"totalManual\": null}"}, "mxpijs7xvur0": {"j": "{\"cliente\": \"Flávia\", \"criado\": 1797388237725, \"data\": \"2026-12-06\", \"end\": \"Rua Miguel Orlandini 195 Jardim São João \", \"ent\": \"Entrega\", \"hora\": \"09:00\", \"id\": \"mxpijs7xvur0\", \"itens\": [{\"nome\": \"Brigadeiro com Creme de Cereja\", \"preco\": 150, \"qtd\": 1, \"tipo\": \"Forma pequena\"}], \"obs\": \"\", \"pag\": [{\"d\": \"2026-12-15\", \"v\": 160}], \"status\": \"Entregue\", \"taxa\": 10, \"tel\": \"\", \"totalManual\": null}"}, "mxpkeyqhwinf": {"j": "{\"cliente\": \"Simone (Rifa Dani)\", \"criado\": 1797391372121, \"data\": \"2026-12-12\", \"end\": \"\", \"ent\": \"Entrega\", \"hora\": \"10:30\", \"id\": \"mxpkeyqhwinf\", \"itens\": [{\"nome\": \"Leite ninho\", \"preco\": 110, \"qtd\": 1, \"tipo\": \"Forma pequena\"}], \"obs\": \"Brinde\", \"pag\": [{\"d\": \"2026-12-16\", \"v\": 110}], \"status\": \"Entregue\", \"taxa\": 0, \"tel\": \"\", \"totalManual\": 0}"}}};
+function mkDB(base){
+  base=base.replace(/\/+$/,'');
+  function u(p){return base+'/jmcakes_v2/'+p+'.json'}
+  function req(m,p,b){return fetch(u(p),{method:m,body:b==null?undefined:JSON.stringify(b)}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+  function watch(p,fn,err){var last=null;function tick(){req('GET',p).then(function(d){var s=JSON.stringify(d);if(s!==last){last=s;fn(d)}},function(){if(err)err()})}tick();setInterval(tick,4000)}
+  function un(v){try{return JSON.parse(v.j)}catch(e){return null}}
+  return{
+    doc:function(p){return{
+      set:function(o){return req('PUT',p,{j:JSON.stringify(o)})},
+      delete:function(){return req('DELETE',p)},
+      onSnapshot:function(fn,err){watch(p,function(d){var o=d?un(d):null;fn({exists:!!o,data:function(){return o}})},err)}}},
+    collection:function(c){return{onSnapshot:function(fn,err){watch(c,function(d){
+      var docs=Object.keys(d||{}).map(function(k){return{id:k,data:function(){return un(d[k])||{}}}});
+      fn({docs:docs,metadata:{fromCache:false}})},err)}}}
+  }
+}
+function ouvir(col){DB.collection(col).onSnapshot(function(snap){
+  if(col==='sabores'&&Object.keys(dirty).length)return;
+  S[col]=snap.docs.map(function(d){var o=JSON.parse(JSON.stringify(d.data()));o.id=d.id;return o});
+  if(!snap.metadata.fromCache){$('nuv').textContent='Nuvem OK';$('nuv').className='nuv'}
+  if((V==='painel'||V==='pedidos'||M)&&!LK)render();
+},function(){$('nuv').textContent='Sem conexão';$('nuv').className='nuv off'})}
+function iniciar(){
+  var t=new Promise(function(r){setTimeout(function(){r(null)},10000)});
+  var u=(function(){if(FB_URL.indexOf('http')!==0)return Promise.resolve(null);var b=FB_URL.replace(/\/+$/,'')+'/jmcakes_v2';
+    return fetch(b+'/sabores.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+      if(d!==null)return mkDB(FB_URL);
+      return fetch(b+'.json',{method:'PUT',body:JSON.stringify(SEED)}).then(function(){return mkDB(FB_URL)})}).catch(function(){return null})})();
+  Promise.race([u,t]).then(function(d){
+    if(d){DB=d;ouvir('sabores');ouvir('pedidos');DB.doc('config/acesso').onSnapshot(function(s){AC=s.exists?s.data():null;acReady=true;if(!LK)render()},function(){acReady=true;render()})}
+    else{try{var s=JSON.parse(localStorage.getItem('jmcakes-v3'));if(s)S=s}catch(e){}try{AC=JSON.parse(localStorage.getItem('jmcakes-ac'))}catch(e){}$('nuv').textContent='Neste aparelho';$('nuv').className='nuv off';render()}});
+}
+
+/* telas */
+function nav(){if(AC&&!unlocked)return;var t=[['painel','📊','Painel'],['pedaco','🍰','Pedaços'],['forma','🎂','Formas'],['novo','➕','Novo'],['valores','💲','Valores']];if(SMP)t.push(['ia','✨','IA Márcia']);
+  $('nav').innerHTML=t.map(function(x){return'<button data-act="go" data-v="'+x[0]+'" class="'+(V===x[0]||(V==='pedidos'&&sub===x[0])?'on':'')+'"><span>'+x[1]+'</span>'+x[2]+'</button>'}).join('')}
+function tag(s){return'<span class="tag s-'+s.replace(' ','')+'">'+s+'</span>'}
+function itensTxt(o){return o.itens.map(function(i){return'<div>'+i.qtd+'x '+esc(i.nome)+(i.tipo!=='Pedaço'?' <span class="det">('+i.tipo.toLowerCase()+')</span>':'')+'</div>'}).join('')}
+function quando(o){return'📅 '+dBR(o.data)+(o.hora?' às '+o.hora:'')+' · '+(o.ent||'Entrega')}
+function painel(){
+  var P=S.pedidos,ab=P.filter(aberto),h=hoje(),mes=h.slice(0,7);
+  var recMes=P.reduce(function(a,o){return a+(o.pag||[]).filter(function(p){return p.d.slice(0,7)===mes}).reduce(function(b,p){return b+p.v},0)},0);
+  var prox=ab.slice().sort(porData).slice(0,5),ult=P.slice().sort(function(a,b){return(b.criado||0)-(a.criado||0)}).slice(0,5);
+  var dt=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  return'<div class="topo"><div><h1>Painel</h1><div class="sub">'+dt+'</div></div><button class="btn" data-act="go" data-v="novo">+ Novo pedido</button></div>'+
+  '<div class="grid"><div class="st"><span>Pedidos em aberto</span><strong>'+ab.length+'</strong></div><div class="st o"><span>Entregas de hoje</span><strong>'+ab.filter(function(o){return o.data===h}).length+'</strong></div>'+
+  '<div class="st o"><span>A receber</span><strong>'+brl(P.reduce(function(a,o){return a+falta(o)},0))+'</strong></div><div class="st g"><span>Recebido no mês</span><strong>'+brl(recMes)+'</strong></div></div>'+
+  '<div class="box"><h3>📅 Próximas entregas</h3>'+(prox.length?prox.map(function(o){return'<div class="lin" data-act="open" data-id="'+o.id+'" style="cursor:pointer"><div><b>'+esc(o.cliente)+'</b><div class="det">'+dBR(o.data)+(o.hora?' às '+o.hora:'')+'</div></div>'+tag(o.status)+'</div>'}).join(''):'<div class="vazio">Nenhuma entrega em aberto.</div>')+'</div>'+
+  '<div class="box"><h3>🕒 Últimos pedidos</h3>'+(ult.length?ult.map(function(o){return'<div class="lin" data-act="open" data-id="'+o.id+'" style="cursor:pointer"><span><b>'+esc(o.cliente)+'</b> · '+brl(tot(o))+'</span><span class="det">'+dBR(o.data)+'</span></div>'}).join(''):'<div class="vazio">Nenhum pedido ainda.</div>')+'</div>'}
+function pedidos(){
+  var l=S.pedidos.filter(function(o){var k=o.itens.some(function(i){return sub==='pedaco'?i.tipo==='Pedaço':i.tipo!=='Pedaço'});var f=filt==='todos'||(filt==='finalizados'?o.status==='Entregue':aberto(o));var sb=!sab||o.itens.some(function(i){return i.nome===sab});return k&&f&&sb}).sort(porData);
+  var nomesSab=S.sabores.map(function(s){return s.nome});S.pedidos.forEach(function(o){o.itens.forEach(function(i){if(nomesSab.indexOf(i.nome)<0)nomesSab.push(i.nome)})});nomesSab.sort(function(a,b){return a.localeCompare(b,'pt-BR')});
+  return'<div class="topo"><div><h1>'+(sub==='pedaco'?'Pedaços':'Forma pequena e grande')+'</h1><div class="sub">Pedidos '+(sub==='pedaco'?'de pedaços':'de forma pequena e grande')+'</div></div><button class="btn" data-act="go" data-v="novo">+ Novo pedido</button></div>'+
+  '<div class="fl"><button class="chip'+(filt==='abertos'?' on':'')+'" data-act="filt" data-v="abertos">Em aberto</button><button class="chip'+(filt==='finalizados'?' on':'')+'" data-act="filt" data-v="finalizados">Finalizados</button><button class="chip'+(filt==='todos'?' on':'')+'" data-act="filt" data-v="todos">Todos</button></div>'+
+  '<div style="margin-bottom:10px"><select id="fsab" aria-label="Filtrar por sabor"><option value="">Todos os sabores</option>'+nomesSab.map(function(n){return'<option value="'+esc(n)+'"'+(n===sab?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select></div>'+
+  (l.length?l.map(function(o){return'<div class="card" data-act="open" data-id="'+o.id+'"><div class="l1"><h3>'+esc(o.cliente)+'</h3>'+tag(o.status)+'</div><div class="det">'+quando(o)+'</div><div class="its">'+itensTxt(o)+'</div><div class="l1 its">Total: <b>'+brl(tot(o))+'</b>'+(falta(o)?'<span class="fala">Falta: '+brl(falta(o))+'</span>':'<span style="color:var(--ok);font-weight:700">Pago ✓</span>')+'</div></div>'}).join(''):'<div class="vazio">Nenhum pedido aqui.</div>');}
+function novoItem(){var s=S.sabores[0],tp=sub==='forma'?'Forma pequena':'Pedaço';return{nome:s?s.nome:'',tipo:tp,qtd:1,preco:s?preco(s.nome,tp):0}}
+function itemRow(it,i){var nomes=S.sabores.map(function(s){return s.nome});if(nomes.indexOf(it.nome)<0)nomes.push(it.nome);
+  return'<div class="it" data-i="'+i+'"><div class="r"><select data-c="nome">'+opts(nomes,it.nome)+'</select><input data-c="qtd" type="number" inputmode="numeric" min="1" value="'+it.qtd+'"></div><div class="r2"><select data-c="tipo">'+opts(TP,it.tipo)+'</select><input data-c="preco" type="number" inputmode="decimal" step="0.01" value="'+it.preco+'"><button class="x" data-act="rmi" aria-label="Remover item">🗑</button></div></div>'}
+function form(){
+  return'<h1>'+(F.id?'Editar pedido':'Novo pedido')+'</h1><div class="box"><label>Nome do cliente *</label><input data-k="cliente" value="'+esc(F.cliente)+'" placeholder="Ex: Ana Paula">'+
+  '<div class="p2"><div><label>WhatsApp / Telefone</label><input data-k="tel" type="tel" inputmode="tel" value="'+esc(F.tel)+'" placeholder="(11) 99999-9999"></div><div><label>Tipo de entrega</label><select data-k="ent">'+opts(['Entrega','Retirada'],F.ent)+'</select></div></div>'+
+  '<div class="p2"><div><label>Data *</label><input data-k="data" type="date" value="'+F.data+'"></div><div><label>Horário *</label><input data-k="hora" type="time" value="'+F.hora+'"></div></div>'+
+  '<label>Endereço (se for entrega)</label><input data-k="end" value="'+esc(F.end)+'" placeholder="Rua, número, bairro"></div>'+
+  '<div class="box"><div class="l1"><h3>🍰 Itens do pedido</h3><button class="chip" data-act="addi">+ Adicionar item</button></div>'+F.itens.map(itemRow).join('')+
+  '<label>Taxa de entrega (R$)</label><input data-k="taxa" type="number" inputmode="decimal" step="0.01" value="'+(F.taxa||'')+'" placeholder="0,00">'+
+  '<div class="tot"><div><b>Total do pedido</b><div class="det">Calculado ou editável</div></div><input id="ftot" type="number" inputmode="decimal" step="0.01" value="'+(F.totalManual!=null?F.totalManual:calc(F).toFixed(2))+'"></div></div>'+
+  '<div class="box"><label style="margin-top:0">Observações</label><textarea data-k="obs" rows="2">'+esc(F.obs)+'</textarea></div>'+
+  '<button class="btn dk" style="width:100%" data-act="save">Salvar pedido</button><div id="ferr" class="det" style="color:var(--framb);text-align:center;margin-top:8px"></div>'}
+function abrirForm(o){F=o?JSON.parse(JSON.stringify(o)):{cliente:'',tel:'',ent:'Entrega',data:hoje(),hora:'15:00',end:'',itens:[novoItem()],taxa:0,totalManual:null,obs:''};V='novo';M=null;render()}
+function valores(){
+  return'<div class="topo"><h1>Valores</h1><div style="display:flex;gap:8px"><button class="chip" data-act="adds">+ Sabor</button><button class="btn dk" data-act="savet" style="padding:9px 14px">Salvar tabela</button></div></div><p class="det">Toque em qualquer nome ou valor para editar e depois em <b>Salvar tabela</b>. Os pedidos já feitos mantêm o valor que tinham.</p>'+
+  '<div class="box"><div class="vt h"><span>Sabor</span><span>Pedaço</span><span>F. peq</span><span>F. grd</span><span></span></div>'+
+  (S.sabores.length?S.sabores.slice().sort(function(a,b){return(a.ordem||0)-(b.ordem||0)}).map(function(s){return'<div class="vt" data-s="'+s.id+'"><input data-f="nome" value="'+esc(s.nome)+'"><input data-f="pp" type="number" inputmode="decimal" step="0.01" value="'+s.pp+'"><input data-f="pq" type="number" inputmode="decimal" step="0.01" value="'+s.pq+'"><input data-f="pg" type="number" inputmode="decimal" step="0.01" value="'+s.pg+'"><button class="x'+(delId===s.id?' sure':'')+'" data-act="dels" style="padding:9px 0">✕</button></div>'}).join(''):'<div class="vazio">Nenhum sabor cadastrado. Toque em “+ Sabor”.</div>')+'</div>'}
+function ia(){return'<h1>IA Márcia</h1><p class="det">Pergunte sobre seus pedidos: o que produzir, quem não pagou, entregas da semana.</p><textarea id="q" rows="2" placeholder="Ex: O que preciso produzir até sábado?"></textarea>'+
+  '<div class="fl" style="margin-top:8px;flex-wrap:wrap"><button class="chip" data-act="q" data-q="O que preciso produzir esta semana, somando por sabor?">Produção da semana</button><button class="chip" data-act="q" data-q="Quem ainda não pagou e quanto falta?">Quem não pagou</button></div><button class="btn dk" style="width:100%" data-act="ask">Perguntar</button><div class="ans" id="ans"></div>'}
+function modal(){var o=S.pedidos.filter(function(x){return x.id===M})[0];if(!o){M=null;return''}
+  var tel=(o.tel||'').replace(/\D/g,'');if(tel&&tel.length<=11)tel='55'+tel;
+  return'<div class="back" data-act="closeM"><div class="sheet"><div class="l1"><h2>Detalhes do pedido</h2><button class="x" data-act="closeM" style="padding:6px 12px">✕</button></div>'+
+  '<div class="l1" style="margin:12px 0 6px"><h3>'+esc(o.cliente)+'</h3><button class="chip" data-act="edit">✏️ Editar pedido</button></div>'+
+  '<div class="det">📞 '+(o.tel?esc(o.tel)+(tel?' · <a href="https://wa.me/'+tel+'" target="_blank" rel="noopener">WhatsApp</a>':''):'Não informado')+'</div><div class="det">'+quando(o)+'</div><div class="det">📍 '+(o.end?esc(o.end):'Sem endereço')+'</div>'+(o.obs?'<div class="det">📝 '+esc(o.obs)+'</div>':'')+
+  '<label>Andamento do pedido</label><div class="fl" style="flex-wrap:wrap">'+ST.map(function(s){return'<button class="chip'+(o.status===s?' on':'')+'" data-act="stat" data-v="'+s+'">'+s+'</button>'}).join('')+'</div>'+
+  '<label>Itens</label><div class="its" style="margin:0;border-top:0">'+o.itens.map(function(i){return'<div class="lin"><span>'+i.qtd+'x <b>'+esc(i.nome)+'</b> ('+i.tipo.toLowerCase()+')</span><b>'+brl(i.qtd*i.preco)+'</b></div>'}).join('')+(o.taxa?'<div class="lin"><span>Taxa de entrega</span><b>'+brl(o.taxa)+'</b></div>':'')+'</div>'+
+  '<div class="box" style="margin-top:10px;background:var(--creme)"><div class="l1">Total: <b>'+brl(tot(o))+'</b></div><div class="l1">Recebido: <b style="color:var(--ok)">'+brl(rec(o))+'</b></div><div class="l1">Falta receber: <b class="fala">'+brl(falta(o))+'</b></div>'+
+  '<div class="p2" style="grid-template-columns:1fr auto;margin-top:10px"><input id="baixa" type="number" inputmode="decimal" step="0.01" value="'+falta(o).toFixed(2)+'"><button class="btn dk" data-act="baixa">Dar baixa</button></div></div>'+
+  '<button class="x'+(delId===o.id?' sure':'')+'" data-act="delp" style="width:100%;padding:13px;font-weight:700">'+(delId===o.id?'Toque de novo para excluir':'Excluir pedido')+'</button></div></div>'}
+function render(){
+  if(busy)return;if(DB&&!acReady)return;if(AC&&!unlocked){if(!$('lu'))$('app').innerHTML=loginHTML();$('modal').innerHTML='';$('nav').innerHTML='';return}
+  $('app').innerHTML=V==='painel'?painel():V==='pedidos'?pedidos():V==='novo'?(F||(F=null,abrirFormVazio()),form()):V==='valores'?valores():ia();
+  $('modal').innerHTML=LK?lockHTML():(M?modal():'');nav()}
+function abrirFormVazio(){F={cliente:'',tel:'',ent:'Entrega',data:hoje(),hora:'15:00',end:'',itens:[novoItem()],taxa:0,totalManual:null,obs:''}}
+
+/* ações */
+function upTot(){if(F.totalManual==null&&$('ftot'))$('ftot').value=calc(F).toFixed(2)}
+var A={
+ lock:function(){LK=true;render()},
+ sair:function(){unlocked=false;try{localStorage.removeItem('jmcakes-ok');sessionStorage.removeItem('jmcakes-ok')}catch(e){}LK=false;render()},
+ closeL:function(e,ev){if(e.classList.contains('back')&&ev.target!==e)return;LK=false;render()},
+ saveAc:function(){var u=$('au').value.trim(),p=$('ap').value;if(!u||p.length<4){$('aerr').textContent='Informe o usuário e uma senha com pelo menos 4 caracteres.';return}sha(p).then(function(h){AC={user:u,hash:h};if(DB){DB.doc('config/acesso').set(AC).catch(function(){})}else{try{localStorage.setItem('jmcakes-ac',JSON.stringify(AC))}catch(e){}}unlocked=true;try{localStorage.setItem('jmcakes-ok','1')}catch(e){}LK=false;render()})},
+ remAc:function(){AC=null;if(DB){DB.doc('config/acesso').delete().catch(function(){})}else{try{localStorage.removeItem('jmcakes-ac')}catch(e){}}LK=false;render()},
+ login:function(){var u=$('lu').value.trim(),p=$('lp').value;sha(p).then(function(h){if(AC&&u===AC.user&&h===AC.hash){unlocked=true;try{($('lk').checked?localStorage:sessionStorage).setItem('jmcakes-ok','1')}catch(e){}render()}else $('lerr').textContent='Usuário ou senha incorretos.'})},
+ go:function(e){V=e.dataset.v;if(V==='pedaco'||V==='forma'){sub=V;V='pedidos'}if(V==='novo'&&!F)abrirFormVazio();if(V!=='novo')F=null;M=null;delId=null;render();window.scrollTo(0,0)},
+ sub:function(e){sub=e.dataset.v;render()},filt:function(e){filt=e.dataset.v;render()},
+ open:function(e){M=e.dataset.id;delId=null;render()},
+ closeM:function(e,ev){if(e.classList.contains('back')&&ev.target!==e)return;M=null;delId=null;render()},
+ edit:function(){var o=S.pedidos.filter(function(x){return x.id===M})[0];abrirForm(o)},
+ stat:function(e){var o=S.pedidos.filter(function(x){return x.id===M})[0];o.status=e.dataset.v;upsert('pedidos',o);render()},
+ baixa:function(){var o=S.pedidos.filter(function(x){return x.id===M})[0],v=+$('baixa').value;if(!(v>0))return;o.pag=(o.pag||[]).concat([{v:v,d:hoje()}]);upsert('pedidos',o);render()},
+ delp:function(){if(delId===M){remove('pedidos',M);M=null;delId=null}else delId=M;render()},
+ addi:function(){F.itens.push(novoItem());render()},
+ rmi:function(e){if(F.itens.length<2)return;F.itens.splice(+e.closest('.it').dataset.i,1);render()},
+ save:function(){
+  if(!F.cliente.trim()||!F.data||!F.hora){$('ferr').textContent='Preencha nome, data e horário.';return}
+  var o=JSON.parse(JSON.stringify(F));o.cliente=o.cliente.trim();o.taxa=+o.taxa||0;o.itens=o.itens.map(function(i){return{nome:i.nome,tipo:i.tipo,qtd:Math.max(1,+i.qtd||1),preco:+i.preco||0}});
+  if(o.totalManual===undefined)o.totalManual=null;
+  if(!o.id){o.id=uid();o.status='Novo';o.pag=[];o.criado=Date.now()}
+  upsert('pedidos',o);sub=o.itens.some(function(i){return i.tipo!=='Pedaço'})&&!o.itens.some(function(i){return i.tipo==='Pedaço'})?'forma':'pedaco';F=null;V='pedidos';render();window.scrollTo(0,0)},
+ adds:function(){var s={id:uid(),nome:'Novo sabor',pp:0,pq:0,pg:0,ordem:Date.now()};S.sabores.push(s);dirty[s.id]=1;render()},
+ savet:function(){Object.keys(dirty).forEach(function(id){var s=S.sabores.filter(function(x){return x.id===id})[0];if(s)upsert('sabores',s)});dirty={};var b=document.querySelector('[data-act=savet]');b.textContent='Tabela salva ✓'},
+ dels:function(e){var id=e.closest('.vt').dataset.s;if(delId===id){remove('sabores',id);delete dirty[id];delId=null}else delId=id;render()},
+ q:function(e){$('q').value=e.dataset.q},
+ ask:function(){var q=$('q').value.trim();if(!q||!SMP)return;var out=$('ans');out.textContent='Pensando…';
+  var dados=S.pedidos.filter(function(o){return aberto(o)||falta(o)>0}).map(function(o){return{cliente:o.cliente,data:o.data,hora:o.hora,entrega:o.ent,status:o.status,itens:o.itens.map(function(i){return i.qtd+'x '+i.nome+' ('+i.tipo+')'}),total:tot(o),recebido:rec(o)}});
+  SMP('Você é a assistente do app de pedidos da confeitaria JMcakes. Responda em português do Brasil, de forma curta e prática, usando só os dados abaixo. Hoje é '+hoje()+'.\n\nPEDIDOS:\n'+JSON.stringify(dados)+'\n\nPERGUNTA: '+q,{cache:false,onText:function(r){out.textContent=r.text}}).then(function(r){out.textContent=r.text}).catch(function(){out.textContent='Não consegui responder agora. Tente de novo em instantes.'})}
 };
-
-let isEditingPrices = false;
-
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.style.display = 'block';
-  setTimeout(() => { t.style.display = 'none'; }, 2600);
-}
-
-function formatBRL(v) {
-  return (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-}
-
-function formatDateBR(iso) {
-  if (!iso) return '';
-  const [y, m, d] = iso.split('-');
-  return `${d}/${m}/${y}`;
-}
-
-function loadLocal() {
-  const saved = localStorage.getItem('jmcakes_v22_data');
-  if (saved) {
-    try {
-      const parsed = JSON.parse(saved);
-      if (parsed && Array.isArray(parsed.prices) && parsed.prices.length > 0) {
-        appData = parsed;
-      }
-    } catch(e) {}
-  }
-}
-
-function saveLocal() {
-  localStorage.setItem('jmcakes_v22_data', JSON.stringify(appData));
-}
-
-async function pushCloud() {
-  appData.updatedAt = Date.now();
-  saveLocal();
-  try {
-    const res = await fetch(FIREBASE_URL, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(appData)
-    });
-    if (res.ok) setCloudStatus(true);
-    else setCloudStatus(false);
-  } catch (e) {
-    setCloudStatus(false);
-  }
-}
-
-async function pullCloud(manual = false) {
-  if (isEditingPrices && !manual) return;
-  try {
-    const res = await fetch(FIREBASE_URL + '?t=' + Date.now());
-    if (!res.ok) { setCloudStatus(false); return; }
-    const remote = await res.json();
-    setCloudStatus(true);
-    if (remote && remote.updatedAt && remote.updatedAt > (appData.updatedAt || 0)) {
-      appData.orders = remote.orders || [];
-      if (Array.isArray(remote.prices) && remote.prices.length > 0) {
-        appData.prices = remote.prices;
-      }
-      appData.auth = remote.auth || null;
-      appData.updatedAt = remote.updatedAt;
-      saveLocal();
-      refreshAll();
-      if (manual) showToast("Sincronizado com a nuvem!");
-    } else if (!remote && appData.orders.length === 0) {
-      await pushCloud();
-    } else if (manual) {
-      showToast("Tudo atualizado!");
-    }
-  } catch (e) {
-    setCloudStatus(false);
-  }
-}
-
-function syncNow() {
-  isEditingPrices = false;
-  pullCloud(true);
-}
-
-function setCloudStatus(online) {
-  const btn = document.getElementById('cloudBtn');
-  const txt = document.getElementById('cloudText');
-  if (online) {
-    btn.classList.remove('offline');
-    txt.textContent = 'Nuvem OK';
-  } else {
-    btn.classList.add('offline');
-    txt.textContent = 'Sem rede';
-  }
-}
-
-function switchView(name, btnEl) {
-  isEditingPrices = (name === 'valores');
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.getElementById('view-' + name).classList.add('active');
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  if (btnEl) {
-    btnEl.classList.add('active');
-  } else {
-    const idx = { painel: 0, pedidos: 1, novo: 2, valores: 3, ia: 4 }[name];
-    if (idx !== undefined) document.querySelectorAll('.nav-btn')[idx].classList.add('active');
-  }
-  if (name === 'valores') renderPricesTable();
-  if (name === 'pedidos') renderOrders();
-  if (name === 'painel') renderDashboard();
-}
-
-// --- TABELA DE VALORES 100% EDITÁVEL ---
-function renderPricesTable() {
-  const cont = document.getElementById('pricesTableContainer');
-  cont.innerHTML = '';
-  appData.prices.forEach((item, idx) => {
-    const row = document.createElement('div');
-    row.className = 'price-row';
-    row.innerHTML = `
-      <input type="text" value="${item.name.replace(/"/g, '&quot;')}" data-idx="${idx}" data-field="name" onfocus="isEditingPrices=true" placeholder="Nome do sabor">
-      <input type="number" step="0.01" class="num-inp" value="${Number(item.pedaco).toFixed(2)}" data-idx="${idx}" data-field="pedaco" onfocus="isEditingPrices=true">
-      <input type="number" step="0.01" class="num-inp" value="${Number(item.pequena).toFixed(2)}" data-idx="${idx}" data-field="pequena" onfocus="isEditingPrices=true">
-      <input type="number" step="0.01" class="num-inp" value="${Number(item.grande).toFixed(2)}" data-idx="${idx}" data-field="grande" onfocus="isEditingPrices=true">
-      <button type="button" class="del-flavor" onclick="removeFlavor(${idx})" title="Remover">&times;</button>
-    `;
-    cont.appendChild(row);
-  });
-}
-
-function syncPricesFromInputs() {
-  const inputs = document.querySelectorAll('#pricesTableContainer input');
-  inputs.forEach(inp => {
-    const idx = Number(inp.dataset.idx);
-    const field = inp.dataset.field;
-    if (!appData.prices[idx]) return;
-    if (field === 'name') {
-      appData.prices[idx].name = inp.value.trim() || 'Sabor sem nome';
-    } else {
-      appData.prices[idx][field] = parseFloat(inp.value) || 0;
-    }
-  });
-}
-
-function addFlavor() {
-  syncPricesFromInputs();
-  appData.prices.push({
-    id: 'f' + Date.now(),
-    name: 'Novo Sabor',
-    pedaco: 12.00,
-    pequena: 75.00,
-    grande: 110.00
-  });
-  renderPricesTable();
-  isEditingPrices = true;
-}
-
-function removeFlavor(idx) {
-  if (appData.prices.length <= 1) {
-    showToast("Mantenha pelo menos 1 sabor.");
-    return;
-  }
-  syncPricesFromInputs();
-  appData.prices.splice(idx, 1);
-  renderPricesTable();
-  isEditingPrices = true;
-}
-
-async function savePrices() {
-  syncPricesFromInputs();
-  isEditingPrices = false;
-  await pushCloud();
-  showToast("Tabela de valores salva e sincronizada!");
-}
-
-// --- NOVO E EDITAR PEDIDO ---
-function openNewOrder() {
-  document.getElementById('editOrderId').value = '';
-  document.getElementById('orderDeliveryFee').value = '';
-  document.getElementById('formOrderTitle').textContent = 'Novo Pedido';
-  document.getElementById('formOrderSub').textContent = 'Preencha os dados e itens do pedido';
-  document.getElementById('cancelEditBtn').style.display = 'none';
-  document.getElementById('ordClient').value = '';
-  document.getElementById('ordPhone').value = '';
-  document.getElementById('ordDeliveryType').value = 'Entrega';
-  document.getElementById('ordDate').value = new Date().toISOString().split('T')[0];
-  document.getElementById('ordTime').value = '15:00';
-  document.getElementById('ordAddress').value = '';
-  document.getElementById('ordPaid').value = '0';
-  document.getElementById('ordStatus').value = 'Novo';
-  document.getElementById('ordNotes').value = '';
-  
-  const cont = document.getElementById('orderItemsContainer');
-  cont.innerHTML = '';
-  addOrderItemRow();
-  switchView('novo');
-}
-
-function editExistingOrder(id) {
-  const ord = appData.orders.find(o => o.id === id);
-  if (!ord) return;
-  closeOrderModal();
-
-  document.getElementById('editOrderId').value = ord.id;
-  document.getElementById('formOrderTitle').textContent = 'Editar Pedido';
-  document.getElementById('formOrderSub').textContent = 'Altere horário, data, sabores ou valores';
-  document.getElementById('cancelEditBtn').style.display = 'inline-flex';
-  document.getElementById('ordClient').value = ord.client || '';
-  document.getElementById('ordPhone').value = ord.phone || '';
-  document.getElementById('ordDeliveryType').value = ord.deliveryType || 'Entrega';
-  document.getElementById('ordDate').value = ord.date || '';
-  document.getElementById('ordTime').value = ord.time || '15:00';
-  document.getElementById('ordAddress').value = ord.address || '';
-  document.getElementById('ordPaid').value = Number(ord.paid || 0).toFixed(2);
-  document.getElementById('ordStatus').value = ord.status || 'Novo';
-  document.getElementById('ordNotes').value = ord.notes || '';
-
-  const cont = document.getElementById('orderItemsContainer');
-  cont.innerHTML = '';
-  if (ord.items && ord.items.length > 0) {
-    ord.items.forEach(it => addOrderItemRow(it));
-  } else {
-    addOrderItemRow();
-  }
-  document.getElementById('orderDeliveryFee').value = ord.deliveryFee ? Number(ord.deliveryFee).toFixed(2) : '';
-  document.getElementById('ordCustomTotal').value = Number(ord.total || 0).toFixed(2);
-  switchView('novo');
-}
-
-function cancelOrderEdit() {
-  openNewOrder();
-  switchView('pedidos');
-}
-
-function getTablePrice(flavorName, formatKey) {
-  const found = appData.prices.find(p => p.name === flavorName);
-  if (!found) return 0;
-  return Number(found[formatKey]) || 0;
-}
-
-function addOrderItemRow(existing = null) {
-  const cont = document.getElementById('orderItemsContainer');
-  const div = document.createElement('div');
-  div.className = 'item-row';
-
-  const flavorOptions = appData.prices.map(p => {
-    const sel = existing && existing.flavor === p.name ? 'selected' : '';
-    return `<option value="${p.name.replace(/"/g, '&quot;')}" ${sel}>${p.name}</option>`;
-  }).join('');
-
-  let extraOption = '';
-  if (existing && !appData.prices.some(p => p.name === existing.flavor)) {
-    extraOption = `<option value="${existing.flavor.replace(/"/g, '&quot;')}" selected>${existing.flavor}</option>`;
-  }
-
-  const fmt = existing ? existing.format : 'pedaco';
-  const qty = existing ? existing.qty : 1;
-  const defaultFlavor = existing ? existing.flavor : (appData.prices[0] ? appData.prices[0].name : '');
-  const initialUnitPrice = existing && existing.unitPrice !== undefined
-    ? Number(existing.unitPrice)
-    : getTablePrice(defaultFlavor, fmt);
-
-  div.innerHTML = `
-    <div class="item-row-top">
-      <select class="it-flavor" onchange="onItemSelectionChange(this)">
-        ${extraOption}${flavorOptions}
-      </select>
-      <input type="number" class="it-qty" min="1" value="${qty}" oninput="updateOrderTotalPreview()">
-    </div>
-    <div class="item-row-bot">
-      <select class="it-format" onchange="onItemSelectionChange(this)">
-        <option value="pedaco" ${fmt === 'pedaco' ? 'selected' : ''}>Pedaço</option>
-        <option value="pequena" ${fmt === 'pequena' ? 'selected' : ''}>Forma pequena</option>
-        <option value="grande" ${fmt === 'grande' ? 'selected' : ''}>Forma grande</option>
-      </select>
-      <div class="price-unit-wrap">
-        <span>R$</span>
-        <input type="number" class="it-unit-price" step="0.01" value="${initialUnitPrice.toFixed(2)}" oninput="updateOrderTotalPreview()" title="Valor unitário">
-      </div>
-      <button type="button" class="btn btn-sm btn-danger" onclick="removeOrderItemRow(this)">🗑️</button>
-    </div>
-  `;
-  cont.appendChild(div);
-  updateOrderTotalPreview();
-}
-
-function onItemSelectionChange(el) {
-  const row = el.closest('.item-row');
-  const flavor = row.querySelector('.it-flavor').value;
-  const format = row.querySelector('.it-format').value;
-  const tableVal = getTablePrice(flavor, format);
-  row.querySelector('.it-unit-price').value = tableVal.toFixed(2);
-  updateOrderTotalPreview();
-}
-
-function removeOrderItemRow(btn) {
-  const rows = document.querySelectorAll('#orderItemsContainer .item-row');
-  if (rows.length <= 1) {
-    showToast("O pedido precisa ter pelo menos 1 item.");
-    return;
-  }
-  btn.closest('.item-row').remove();
-  updateOrderTotalPreview();
-}
-
-function updateOrderTotalPreview() {
-  let total = 0;
-  document.querySelectorAll('#orderItemsContainer .item-row').forEach(row => {
-    const qty = parseInt(row.querySelector('.it-qty').value) || 0;
-    const unitPrice = parseFloat(row.querySelector('.it-unit-price').value) || 0;
-    total += unitPrice * qty;
-  });
-  const fee = parseFloat(document.getElementById('orderDeliveryFee').value) || 0;
-document.getElementById('ordCustomTotal').value = (total + fee).toFixed(2);
-  return total;
-}
-
-async function saveOrder() {
-  const client = document.getElementById('ordClient').value.trim();
-  const date = document.getElementById('ordDate').value;
-  if (!client || !date) {
-    showToast("Preencha o nome do cliente e a data!");
-    return;
-  }
-
-  const items = [];
-  document.querySelectorAll('#orderItemsContainer .item-row').forEach(row => {
-    const flavor = row.querySelector('.it-flavor').value;
-    const format = row.querySelector('.it-format').value;
-    const qty = parseInt(row.querySelector('.it-qty').value) || 1;
-    const unitPrice = parseFloat(row.querySelector('.it-unit-price').value) || 0;
-    const subtotal = unitPrice * qty;
-    items.push({ flavor, format, qty, unitPrice, subtotal });
-  });
-
-  const finalTotal = parseFloat(document.getElementById('ordCustomTotal').value) || 0;
-
-  const editId = document.getElementById('editOrderId').value;
-  const orderObj = {
-    id: editId || ('ord_' + Date.now()),
-    deliveryFee: parseFloat(document.getElementById('orderDeliveryFee').value) || 0,
-    client,
-    phone: document.getElementById('ordPhone').value.trim(),
-    deliveryType: document.getElementById('ordDeliveryType').value,
-    date,
-    time: document.getElementById('ordTime').value || '15:00',
-    address: document.getElementById('ordAddress').value.trim(),
-    items,
-    total: finalTotal,
-    paid: parseFloat(document.getElementById('ordPaid').value) || 0,
-    status: document.getElementById('ordStatus').value,
-    notes: document.getElementById('ordNotes').value.trim()
-  };
-
-  if (editId) {
-    const idx = appData.orders.findIndex(o => o.id === editId);
-    if (idx !== -1) appData.orders[idx] = orderObj;
-    showToast("Pedido atualizado com sucesso!");
-  } else {
-    appData.orders.unshift(orderObj);
-    showToast("Pedido salvo!");
-  }
-
-  await pushCloud();
-  refreshAll();
-  switchView('pedidos');
-}
-
-// --- LISTAGEM E DETALHES ---
-function formatLabel(fmt) {
-  if (fmt === 'pequena') return 'Forma pequena';
-  if (fmt === 'grande') return 'Forma grande';
-  return 'Pedaço';
-}
-
-function renderOrders() {
-  const list = document.getElementById('ordersList');
-  const q = (document.getElementById('searchOrder').value || '').toLowerCase();
-  const st = document.getElementById('filterStatus').value;
-
-  const filtered = appData.orders.filter(o => {
-    const matchSt = st === 'Todos' || o.status === st;
-    const itemsText = (o.items || []).map(i => i.flavor).join(' ').toLowerCase();
-    const matchQ = o.client.toLowerCase().includes(q) || itemsText.includes(q);
-    return matchSt && matchQ;
-  });
-
-  if (filtered.length === 0) {
-    list.innerHTML = '<div class="card"><p style="font-size:13px; color:var(--muted);">Nenhum pedido encontrado.</p></div>';
-    return;
-  }
-
-  list.innerHTML = filtered.map(o => {
-    const due = Math.max(0, (o.total || 0) - (o.paid || 0));
-    const summary = (o.items || []).map(i => `${i.qty}x ${i.flavor}`).join(', ');
-    return `
-      <div class="order-item" onclick="openOrderModal('${o.id}')">
-        <div class="order-top">
-          <div class="order-name">${o.client}</div>
-          <span class="badge st-${o.status}">${o.status}</span>
-        </div>
-        <div class="order-meta">📅 ${formatDateBR(o.date)} às ${o.time} · ${o.deliveryType}</div>
-        <div style="font-size:13px; color:var(--text);">${summary}</div>
-        <div class="order-bottom">
-          <span>Total: <b>${formatBRL(o.total)}</b></span>
-          <span style="color:${due > 0 ? 'var(--warning)' : 'var(--success)'}; font-weight:600;">
-            ${due > 0 ? 'Falta: ' + formatBRL(due) : 'Pago ✓'}
-          </span>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-function openOrderModal(id) {
-  const o = appData.orders.find(x => x.id === id);
-  if (!o) return;
-  const due = Math.max(0, (o.total || 0) - (o.paid || 0));
-  const statuses = ['Novo', 'Em produção', 'Pronto', 'Entregue', 'Cancelado'];
-
-  const itemsHtml = (o.items || []).map(i => `
-    <div style="font-size:13px; padding:4px 0; border-bottom:1px dashed #e2e8f0;">
-      <b>${i.qty}x ${i.flavor}</b> (${formatLabel(i.format)}) — <b>${formatBRL(i.subtotal)}</b>
-    </div>
-  `).join('');
-
-  document.getElementById('modalOrderContent').innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-      <strong style="font-size:17px;">${o.client}</strong>
-      <button class="btn btn-sm btn-outline" onclick="editExistingOrder('${o.id}')">✏️ Editar Pedido</button>
-    </div>
-    <div style="font-size:13px; color:var(--muted); margin-bottom:4px;">📞 ${o.phone || 'Não informado'}</div>
-    <div style="font-size:13px; color:var(--muted); margin-bottom:4px;">📅 ${formatDateBR(o.date)} às ${o.time} (${o.deliveryType})</div>
-    ${o.address ? `<div style="font-size:13px; color:var(--muted); margin-bottom:4px;">📍 ${o.address}</div>` : ''}
-    ${o.notes ? `<div style="font-size:13px; color:#b45309; background:#fffbeb; padding:6px 8px; border-radius:8px; margin-top:6px;">📝 ${o.notes}</div>` : ''}
-
-    <div style="margin-top:12px; font-size:12px; font-weight:700; color:var(--muted);">ANDAMENTO DO PEDIDO</div>
-    <div class="status-pills">
-      ${statuses.map(s => `<button class="pill ${o.status === s ? 'active' : ''}" onclick="changeOrderStatus('${o.id}', '${s}')">${s}</button>`).join('')}
-    </div>
-
-    <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:4px;">ITENS</div>
-    <div style="margin-bottom:10px;">${itemsHtml}</div>
-
-    <div class="finance-box">
-      <div class="fin-line"><span>Total:</span><b>${formatBRL(o.total)}</b></div>
-      <div class="fin-line"><span>Recebido:</span><b style="color:var(--success);">${formatBRL(o.paid)}</b></div>
-      <div class="fin-line"><span>Falta receber:</span><b style="color:${due > 0 ? 'var(--warning)' : 'var(--success)'};">${formatBRL(due)}</b></div>
-      ${due > 0 ? `
-        <div style="display:flex; gap:8px; margin-top:10px;">
-          <input type="number" id="payInput" step="0.01" value="${due.toFixed(2)}">
-          <button class="btn btn-sm" onclick="registerPayment('${o.id}')">Dar baixa</button>
-        </div>
-      ` : ''}
-    </div>
-
-    <button class="btn btn-block btn-danger" onclick="deleteOrder('${o.id}')">Excluir Pedido</button>
-  `;
-  document.getElementById('orderModal').classList.add('open');
-}
-
-function closeOrderModal() {
-  document.getElementById('orderModal').classList.remove('open');
-}
-
-async function changeOrderStatus(id, newStatus) {
-  const o = appData.orders.find(x => x.id === id);
-  if (!o) return;
-  o.status = newStatus;
-  await pushCloud();
-  refreshAll();
-  openOrderModal(id);
-  showToast("Status alterado para " + newStatus);
-}
-
-async function registerPayment(id) {
-  const o = appData.orders.find(x => x.id === id);
-  if (!o) return;
-  const val = parseFloat(document.getElementById('payInput').value) || 0;
-  o.paid = (Number(o.paid) || 0) + val;
-  await pushCloud();
-  refreshAll();
-  openOrderModal(id);
-  showToast("Pagamento registrado!");
-}
-
-async function deleteOrder(id) {
-  appData.orders = appData.orders.filter(x => x.id !== id);
-  closeOrderModal();
-  await pushCloud();
-  refreshAll();
-  showToast("Pedido excluído.");
-}
-
-// --- PAINEL ---
-function renderDashboard() {
-  const todayISO = new Date().toISOString().split('T')[0];
-  const monthPrefix = todayISO.slice(0, 7);
-
-  let openCount = 0;
-  let todayCount = 0;
-  let totalDue = 0;
-  let monthPaid = 0;
-
-  appData.orders.forEach(o => {
-    if (o.status !== 'Entregue' && o.status !== 'Cancelado') {
-      openCount++;
-      if (o.date === todayISO) todayCount++;
-    }
-    if (o.status !== 'Cancelado') {
-      totalDue += Math.max(0, (o.total || 0) - (o.paid || 0));
-      if ((o.date || '').startsWith(monthPrefix)) {
-        monthPaid += (Number(o.paid) || 0);
-      }
-    }
-  });
-
-  document.getElementById('statOpen').textContent = openCount;
-  document.getElementById('statToday').textContent = todayCount;
-  document.getElementById('statDue').textContent = formatBRL(totalDue);
-  document.getElementById('statPaid').textContent = formatBRL(monthPaid);
-
-  const upcoming = appData.orders
-    .filter(o => o.status !== 'Entregue' && o.status !== 'Cancelado')
-    .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
-    .slice(0, 4);
-
-  document.getElementById('upcomingList').innerHTML = upcoming.length
-    ? upcoming.map(o => `
-        <div onclick="openOrderModal('${o.id}')" style="padding:8px 0; border-bottom:1px solid #f1f5f9; cursor:pointer; display:flex; justify-content:space-between; font-size:13px;">
-          <div><b>${o.client}</b><br><span style="color:var(--muted); font-size:12px;">${formatDateBR(o.date)} às ${o.time}</span></div>
-          <span class="badge st-${o.status}" style="align-self:center;">${o.status}</span>
-        </div>
-      `).join('')
-    : '<p style="font-size:13px; color:var(--muted);">Nenhuma entrega pendente.</p>';
-
-  const recent = appData.orders.slice(0, 4);
-  document.getElementById('recentList').innerHTML = recent.length
-    ? recent.map(o => `
-        <div onclick="openOrderModal('${o.id}')" style="padding:8px 0; border-bottom:1px solid #f1f5f9; cursor:pointer; display:flex; justify-content:space-between; font-size:13px;">
-          <span><b>${o.client}</b> · ${formatBRL(o.total)}</span>
-          <span style="color:var(--muted);">${formatDateBR(o.date)}</span>
-        </div>
-      `).join('')
-    : '<p style="font-size:13px; color:var(--muted);">Nenhum pedido cadastrado.</p>';
-}
-
-// --- IA MÁRCIA ---
-function askMarcia() {
-  const inp = document.getElementById('chatInput');
-  const q = inp.value.trim();
-  if (!q) return;
-  const box = document.getElementById('chatBox');
-  box.innerHTML += `<div class="msg user">${q}</div>`;
-  inp.value = '';
-
-  const ql = q.toLowerCase();
-  const todayISO = new Date().toISOString().split('T')[0];
-  let reply = '';
-
-  if (ql.includes('receber') || ql.includes('falta') || ql.includes('devendo')) {
-    const due = appData.orders.filter(o => o.status !== 'Cancelado').reduce((s, o) => s + Math.max(0, o.total - o.paid), 0);
-    reply = `Você tem <b>${formatBRL(due)}</b> para receber dos pedidos ativos.`;
-  } else if (ql.includes('hoje')) {
-    const todays = appData.orders.filter(o => o.date === todayISO && o.status !== 'Cancelado');
-    reply = todays.length
-      ? `Hoje você tem <b>${todays.length} pedido(s)</b>: ${todays.map(o => `${o.client} (${o.time})`).join(', ')}.`
-      : 'Não há pedidos agendados para hoje.';
-  } else if (ql.includes('faturamento') || ql.includes('ganhei') || ql.includes('total') || ql.includes('recebido')) {
-    const paid = appData.orders.filter(o => o.status !== 'Cancelado').reduce((s, o) => s + (Number(o.paid) || 0), 0);
-    reply = `O total já recebido nos pedidos cadastrados é de <b>${formatBRL(paid)}</b>.`;
-  } else {
-    const open = appData.orders.filter(o => o.status !== 'Entregue' && o.status !== 'Cancelado').length;
-    reply = `Você tem <b>${open} pedido(s) em aberto</b> no momento e <b>${appData.prices.length} sabores</b> cadastrados na tabela.`;
-  }
-
-  box.innerHTML += `<div class="msg bot">${reply}</div>`;
-  box.scrollTop = box.scrollHeight;
-}
-
-// --- AUTH OPCIONAL ---
-function openAuthModal() {
-  document.getElementById('authUser').value = appData.auth ? appData.auth.user : '';
-  document.getElementById('authPass').value = appData.auth ? appData.auth.pass : '';
-  document.getElementById('authModal').classList.add('open');
-}
-function closeAuthModal() { document.getElementById('authModal').classList.remove('open'); }
-async function saveAuth() {
-  const u = document.getElementById('authUser').value.trim();
-  const p = document.getElementById('authPass').value.trim();
-  if (!u || !p) { showToast("Preencha usuário e senha."); return; }
-  appData.auth = { user: u, pass: p };
-  sessionStorage.setItem('jmcakes_unlocked', '1');
-  await pushCloud();
-  closeAuthModal();
-  showToast("Senha salva na nuvem!");
-}
-async function clearAuth() {
-  appData.auth = null;
-  await pushCloud();
-  closeAuthModal();
-  showToast("Senha removida!");
-}
-function checkLogin() {
-  const u = document.getElementById('loginUser').value.trim();
-  const p = document.getElementById('loginPass').value.trim();
-  if (appData.auth && u === appData.auth.user && p === appData.auth.pass) {
-    sessionStorage.setItem('jmcakes_unlocked', '1');
-    document.getElementById('loginLockModal').classList.remove('open');
-  } else {
-    showToast("Usuário ou senha incorretos!");
-  }
-}
-
-function refreshAll() {
-  renderDashboard();
-  renderOrders();
-  if (!isEditingPrices) renderPricesTable();
-  if (appData.auth && !sessionStorage.getItem('jmcakes_unlocked')) {
-    document.getElementById('loginLockModal').classList.add('open');
-  }
-}
-
-// Init
-document.getElementById('todayDate').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-loadLocal();
-refreshAll();
-pullCloud(false);
-setInterval(() => pullCloud(false), 6000);
+document.addEventListener('click',function(ev){var e=ev.target.closest('[data-act]');if(!e)return;var f=A[e.dataset.act];if(f){if(e.tagName==='A')return;f(e,ev)}});
+function campo(ev){var t=ev.target,k=t.dataset.k,c=t.dataset.c,row;
+  if(t.id==='fsab'){if(ev.type==='change'){sab=t.value;render()}return}
+  if(t.id==='ftot'&&F){F.totalManual=t.value===''?null:+t.value;return}
+  if(k&&F){F[k]=k==='taxa'?(+t.value||0):t.value;if(k==='taxa')upTot();return}
+  if(c&&F){row=t.closest('.it');var it=F.itens[+row.dataset.i];it[c]=(c==='qtd'||c==='preco')?(+t.value||0):t.value;
+    if((c==='nome'||c==='tipo')&&ev.type==='change'){it.preco=preco(it.nome,it.tipo);row.querySelector('[data-c=preco]').value=it.preco}upTot();return}
+  var f=t.dataset.f;if(f&&V==='valores'){var s=S.sabores.filter(function(x){return x.id===t.closest('.vt').dataset.s})[0];s[f]=f==='nome'?t.value:(+t.value||0);dirty[s.id]=1}}
+document.addEventListener('submit',function(e){e.preventDefault();if(e.target.id==='lf')A.login()});document.addEventListener('input',campo);document.addEventListener('change',campo);
+nav();iniciar();
+})();
 </script>
 </body>
 </html>
