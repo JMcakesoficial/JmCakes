@@ -82,7 +82,7 @@ nav button span{font-size:20px;line-height:1}nav button.on{color:var(--framb);fo
 <script>
 (function(){
 var ST=['Novo','Em produção','Pronto','Entregue','Cancelado'],TP=['Pedaço','Forma pequena','Forma grande'];
-var S={sabores:[],pedidos:[]},DB=null,SMP=null,V='painel',sub='pedaco',filt='abertos',sab='',F=null,M=null,delId=null,dirty={},busy=false;
+var S={sabores:[],pedidos:[]},DB=null,SMP=null,V='painel',sub='pedaco',filt='abertos',sab='',mesSel='',F=null,M=null,delId=null,dirty={},busy=false;
 var AC=null,acReady=false,LK=false,unlocked=false;try{unlocked=localStorage.getItem('jmcakes-ok')==='1'||sessionStorage.getItem('jmcakes-ok')==='1'}catch(e){}
 function sha(t){return crypto.subtle.digest('SHA-256',new TextEncoder().encode('jmcakes:'+t)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return x.toString(16).padStart(2,'0')}).join('')})}
 function loginHTML(){return'<form id="lf" class="box" style="margin-top:30px"><h2>🔒 Entrar</h2><label>Usuário</label><input id="lu" name="username" autocomplete="username"><label>Senha</label><input id="lp" name="password" type="password" autocomplete="current-password"><label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input id="lk" type="checkbox" checked style="width:auto"> Manter conectado neste aparelho</label><button class="btn dk" type="submit" style="width:100%;margin-top:12px">Entrar</button><div id="lerr" class="det" style="color:var(--framb);margin-top:8px"></div></form>'}
@@ -149,16 +149,26 @@ function nav(){if(AC&&!unlocked)return;var t=[['painel','📊','Painel'],['pedac
 function tag(s){return'<span class="tag s-'+s.replace(' ','')+'">'+s+'</span>'}
 function itensTxt(o){return o.itens.map(function(i){return'<div>'+i.qtd+'x '+esc(i.nome)+(i.tipo!=='Pedaço'?' <span class="det">('+i.tipo.toLowerCase()+')</span>':'')+'</div>'}).join('')}
 function quando(o){return'📅 '+dBR(o.data)+(o.hora?' às '+o.hora:'')+' · '+(o.ent||'Entrega')}
+function mesNome(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}
 function painel(){
-  var P=S.pedidos,ab=P.filter(aberto),h=hoje(),mes=h.slice(0,7);
-  var recMes=P.reduce(function(a,o){return a+(o.pag||[]).filter(function(p){return p.d.slice(0,7)===mes}).reduce(function(b,p){return b+p.v},0)},0);
-  var prox=ab.slice().sort(porData).slice(0,5),ult=P.slice().sort(function(a,b){return(b.criado||0)-(a.criado||0)}).slice(0,5);
+  var P=S.pedidos,ab=P.filter(aberto),h=hoje(),atual=h.slice(0,7);
+  var ms={};ms[atual]=1;P.forEach(function(o){if(o.data)ms[o.data.slice(0,7)]=1;(o.pag||[]).forEach(function(p){if(p.d)ms[p.d.slice(0,7)]=1})});
+  var lista=Object.keys(ms).sort().reverse();if(!mesSel||!ms[mesSel])mesSel=atual;var mes=mesSel;
+  var recMes=P.reduce(function(a,o){return a+(o.pag||[]).filter(function(p){return p.d&&p.d.slice(0,7)===mes}).reduce(function(b,p){return b+p.v},0)},0);
+  var doMes=P.filter(function(o){return o.data&&o.data.slice(0,7)===mes}).sort(function(a,b){return((b.data||'')+(b.hora||'')).localeCompare((a.data||'')+(a.hora||''))});
+  var valid=doMes.filter(function(o){return o.status!=='Cancelado'});
+  var recMesTot=valid.reduce(function(a,o){return a+tot(o)},0),faltaMes=doMes.reduce(function(a,o){return a+falta(o)},0);
+  var faltaGeral=P.reduce(function(a,o){return a+falta(o)},0);
+  var prox=ab.slice().sort(porData).slice(0,5);
   var dt=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
   return'<div class="topo"><div><h1>Painel</h1><div class="sub">'+dt+'</div></div><button class="btn" data-act="go" data-v="novo">+ Novo pedido</button></div>'+
-  '<div class="grid"><div class="st"><span>Pedidos em aberto</span><strong>'+ab.length+'</strong></div><div class="st o"><span>Entregas de hoje</span><strong>'+ab.filter(function(o){return o.data===h}).length+'</strong></div>'+
-  '<div class="st o"><span>A receber</span><strong>'+brl(P.reduce(function(a,o){return a+falta(o)},0))+'</strong></div><div class="st g"><span>Recebido no mês</span><strong>'+brl(recMes)+'</strong></div></div>'+
+  '<div class="grid"><div class="st"><span>Pedidos em aberto</span><strong>'+ab.length+'</strong></div><div class="st o"><span>Entregas de hoje</span><strong>'+ab.filter(function(o){return o.data===h}).length+'</strong></div></div>'+
+  '<div class="box"><h3>📆 Resumo do mês</h3><select id="fmes">'+lista.map(function(m){return'<option value="'+m+'"'+(m===mes?' selected':'')+'>'+esc(mesNome(m))+'</option>'}).join('')+'</select>'+
+  '<div class="grid" style="margin-top:10px"><div class="st g"><span>Recebido no mês</span><strong>'+brl(recMes)+'</strong></div><div class="st o"><span>A receber do mês</span><strong>'+brl(faltaMes)+'</strong></div>'+
+  '<div class="st"><span>Total dos pedidos</span><strong>'+brl(recMesTot)+'</strong></div><div class="st"><span>Pedidos no mês</span><strong>'+valid.length+'</strong></div></div>'+
+  '<div class="det" style="margin-top:8px">Recebido = pagamentos feitos no mês. A receber e total = pedidos com entrega no mês. A receber de todos os meses: <b>'+brl(faltaGeral)+'</b></div></div>'+
   '<div class="box"><h3>📅 Próximas entregas</h3>'+(prox.length?prox.map(function(o){return'<div class="lin" data-act="open" data-id="'+o.id+'" style="cursor:pointer"><div><b>'+esc(o.cliente)+'</b><div class="det">'+dBR(o.data)+(o.hora?' às '+o.hora:'')+'</div></div>'+tag(o.status)+'</div>'}).join(''):'<div class="vazio">Nenhuma entrega em aberto.</div>')+'</div>'+
-  '<div class="box"><h3>🕒 Últimos pedidos</h3>'+(ult.length?ult.map(function(o){return'<div class="lin" data-act="open" data-id="'+o.id+'" style="cursor:pointer"><span><b>'+esc(o.cliente)+'</b> · '+brl(tot(o))+'</span><span class="det">'+dBR(o.data)+'</span></div>'}).join(''):'<div class="vazio">Nenhum pedido ainda.</div>')+'</div>'}
+  '<div class="box"><h3>🕒 Histórico de '+esc(mesNome(mes))+'</h3>'+(doMes.length?doMes.map(function(o){var f=falta(o);return'<div class="lin" data-act="open" data-id="'+o.id+'" style="cursor:pointer"><div><b>'+esc(o.cliente)+'</b> · '+brl(tot(o))+'<div class="det">'+dBR(o.data)+(o.hora?' às '+o.hora:'')+' · '+(o.status==='Cancelado'?'Cancelado':f>0?'Falta '+brl(f):'Pago ✓')+'</div></div>'+tag(o.status)+'</div>'}).join(''):'<div class="vazio">Nenhum pedido neste mês.</div>')+'</div>'}
 function pedidos(){
   var l=S.pedidos.filter(function(o){var k=o.itens.some(function(i){return sub==='pedaco'?i.tipo==='Pedaço':i.tipo!=='Pedaço'});var f=filt==='todos'||(filt==='finalizados'?o.status==='Entregue':aberto(o));var sb=!sab||o.itens.some(function(i){return i.nome===sab});return k&&f&&sb}).sort(porData);
   var nomesSab=S.sabores.map(function(s){return s.nome});S.pedidos.forEach(function(o){o.itens.forEach(function(i){if(nomesSab.indexOf(i.nome)<0)nomesSab.push(i.nome)})});nomesSab.sort(function(a,b){return a.localeCompare(b,'pt-BR')});
@@ -237,6 +247,7 @@ var A={
 };
 document.addEventListener('click',function(ev){var e=ev.target.closest('[data-act]');if(!e)return;var f=A[e.dataset.act];if(f){if(e.tagName==='A')return;f(e,ev)}});
 function campo(ev){var t=ev.target,k=t.dataset.k,c=t.dataset.c,row;
+  if(t.id==='fmes'){if(ev.type==='change'){mesSel=t.value;render()}return}
   if(t.id==='fsab'){if(ev.type==='change'){sab=t.value;render()}return}
   if(t.id==='ftot'&&F){F.totalManual=t.value===''?null:+t.value;return}
   if(k&&F){F[k]=k==='taxa'?(+t.value||0):t.value;if(k==='taxa')upTot();return}
